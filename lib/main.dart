@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'theme/app_theme.dart';
+import 'state/app_state.dart';
 import 'screens/watchlist_screen.dart';
 import 'screens/orders_screen.dart';
 import 'screens/portfolio_screen.dart';
@@ -9,6 +10,7 @@ import 'screens/ipo_screen.dart';
 import 'screens/account_screen.dart';
 
 void main() {
+  AppState.I; // start the live price ticker
   runApp(const MyApp());
 }
 
