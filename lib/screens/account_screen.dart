@@ -72,9 +72,31 @@ class AccountScreen extends StatelessWidget {
                   _row('Profile', Icons.person_outline),
                   _row('Settings', Icons.settings_outlined),
                   _row('Connected apps', Icons.view_in_ar_outlined),
-                  _row('Console', Icons.bar_chart),
                   _row('Logout', Icons.logout),
+
+                  // ── Console ──
                   const SizedBox(height: 18),
+                  _sectionHeader('Console', trailing: _consoleRing()),
+                  _consoleLinks(),
+
+                  // ── Support ──
+                  const SizedBox(height: 14),
+                  const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
+                  _sectionHeader('Support'),
+                  const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
+                  _row('Support portal', Icons.support),
+                  _row('User manual', Icons.help_outline),
+                  _row('Contact', Icons.call),
+
+                  // ── Others ──
+                  const SizedBox(height: 14),
+                  const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
+                  _sectionHeader('Others'),
+                  const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
+                  _row('Invite friends', Icons.person_add_alt_outlined),
+                  _row('Licenses', Icons.description_outlined),
+
+                  _footer(),
                 ],
               ),
             ),
@@ -206,6 +228,77 @@ class AccountScreen extends StatelessWidget {
         ),
         const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
       ],
+    );
+  }
+
+  Widget _sectionHeader(String title, {Widget? trailing}) {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20.5, 16, 18, 12),
+      child: Row(
+        children: [
+          Text(
+            title,
+            style: inter(
+                fontSize: 14.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary),
+          ),
+          const Spacer(),
+          if (trailing != null) trailing,
+        ],
+      ),
+    );
+  }
+
+  // Generic blue ring standing in for the Console logo (brand mark not copied).
+  Widget _consoleRing() {
+    return Container(
+      width: 22,
+      height: 22,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        border: Border.all(color: AppTheme.blue, width: 4),
+      ),
+    );
+  }
+
+  Widget _consoleLinks() {
+    const links = [
+      'Portfolio', 'Tradebook', 'P&L', 'Tax P&L',
+      'Gift stocks', 'Family', 'Downloads',
+    ];
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(40, 0, 20, 18),
+      child: Wrap(
+        spacing: 38,
+        runSpacing: 22,
+        children: [
+          for (final l in links)
+            Text(l, style: inter(fontSize: 14.5, color: AppTheme.blue)),
+        ],
+      ),
+    );
+  }
+
+  Widget _footer() {
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20.5, 20, 20.5, 24),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text('Kite v3 b253',
+              style: inter(fontSize: 11.9, color: _emailGrey)),
+          const SizedBox(height: 26),
+          Center(
+            child: Text(
+              'ZERODHA',
+              style: inter(
+                  fontSize: 23,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 2,
+                  color: const Color(0xFFCFCFD6)),
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
