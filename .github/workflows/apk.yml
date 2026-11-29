@@ -55,6 +55,15 @@ jobs:
           sed -i 's#android:label="stock_app"#android:label="Stock App"#' $M
           cat $M
 
+      # Use a fixed, committed debug keystore so every build is signed with the
+      # SAME key. Flutter's release build signs with signingConfigs.debug by
+      # default; without a stable key each CI run regenerates the keystore and
+      # Android refuses an in-place update (signature mismatch -> reinstall).
+      - name: Install stable signing key
+        run: |
+          mkdir -p ~/.android
+          cp ci/debug.keystore ~/.android/debug.keystore
+
       - name: Get dependencies
         run: flutter pub get
 

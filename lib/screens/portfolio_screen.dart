@@ -161,15 +161,18 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           _toolbar(forPositions: false),
           const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
           Expanded(
-            child: s.holdings.isEmpty
-                ? _empty('No holdings yet.\nLong-press the title to add one.')
-                : ListView.separated(
-                    padding: EdgeInsets.zero,
-                    itemCount: s.holdings.length,
-                    separatorBuilder: (_, __) => const Divider(
-                        height: 0.6, thickness: 0.5, color: AppTheme.divider),
-                    itemBuilder: (context, i) => _holdingRow(s.holdings[i], i),
-                  ),
+            child: _pullWrap(
+              empty: s.holdings.isEmpty,
+              emptyMsg: 'No holdings yet.\nLong-press the title to add one.',
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                itemCount: s.holdings.length,
+                separatorBuilder: (_, __) => const Divider(
+                    height: 0.6, thickness: 0.5, color: AppTheme.divider),
+                itemBuilder: (context, i) => _holdingRow(s.holdings[i], i),
+              ),
+            ),
           ),
           const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
           Padding(
@@ -194,7 +197,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     final c = h.up ? AppTheme.green : AppTheme.red;
     final dayC = h.dayPct >= 0 ? AppTheme.green : AppTheme.red;
     return InkWell(
-      onTap: () => showHoldingEditor(context, existing: h, index: i),
+      onLongPress: () => showHoldingEditor(context, existing: h, index: i),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20.6, 12, 21.3, 12),
         child: Column(
@@ -256,15 +259,18 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           _toolbar(forPositions: true),
           const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
           Expanded(
-            child: s.positions.isEmpty
-                ? _empty('No positions yet.\nLong-press the title to add one.')
-                : ListView.separated(
-                    padding: EdgeInsets.zero,
-                    itemCount: s.positions.length,
-                    separatorBuilder: (_, __) => const Divider(
-                        height: 0.6, thickness: 0.5, color: AppTheme.divider),
-                    itemBuilder: (context, i) => _positionRow(s.positions[i], i),
-                  ),
+            child: _pullWrap(
+              empty: s.positions.isEmpty,
+              emptyMsg: 'No positions yet.\nLong-press the title to add one.',
+              child: ListView.separated(
+                physics: const AlwaysScrollableScrollPhysics(),
+                padding: EdgeInsets.zero,
+                itemCount: s.positions.length,
+                separatorBuilder: (_, __) => const Divider(
+                    height: 0.6, thickness: 0.5, color: AppTheme.divider),
+                itemBuilder: (context, i) => _positionRow(s.positions[i], i),
+              ),
+            ),
           ),
         ],
       ),
@@ -274,7 +280,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   Widget _positionRow(PositionItem p, int i) {
     final c = p.up ? AppTheme.green : AppTheme.red;
     return InkWell(
-      onTap: () => showPositionEditor(context, existing: p, index: i),
+      onLongPress: () => showPositionEditor(context, existing: p, index: i),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16.8, 12, 12.5, 12),
         child: Column(
@@ -289,9 +295,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
             const SizedBox(height: 9),
             Row(
               children: [
-                Expanded(
-                  child: Text(p.symbol, style: inter(fontSize: 12.3, color: AppTheme.textPrimary)),
-                ),
+                Expanded(child: _symbolRich(p)),
                 Text(signed(p.pnl), style: inter(fontSize: 12.3, color: c)),
               ],
             ),
@@ -340,8 +344,6 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           else
             _toolAction(Icons.segment, 'Group'),
           const Spacer(),
-          _refreshButton(),
-          const Spacer(),
           if (!forPositions) ...[
             _toolAction(Icons.people_outline, 'Family'),
             const SizedBox(width: 14),
@@ -356,21 +358,66 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     );
   }
 
-  // Kite's refresh = circular two-arrow glyph in a raised white circle.
-  Widget _refreshButton() {
-    return GestureDetector(
-      onTap: () => setState(() {}),
-      child: Container(
-        width: 42,
-        height: 42,
-        decoration: BoxDecoration(
-          color: Colors.white,
-          shape: BoxShape.circle,
-          boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.12), blurRadius: 5)],
-        ),
-        child: const Icon(Icons.sync, size: 22, color: AppTheme.blue),
-      ),
+  // Pull-to-refresh: the blue circular indicator animates down from the top
+  // and re-rolls every price; it is not a static button.
+  Widget _pullWrap({required bool empty, required String emptyMsg, required Widget child}) {
+    return RefreshIndicator(
+      color: AppTheme.blue,
+      backgroundColor: Colors.white,
+      displacement: 72,
+      onRefresh: () async {
+        AppState.I.refreshNow();
+        await Future<void>.delayed(const Duration(milliseconds: 700));
+      },
+      child: empty
+          ? ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              children: [const SizedBox(height: 120), _empty(emptyMsg)],
+            )
+          : child,
     );
+  }
+
+  // Renders e.g. "NIFTY 14th [W] MAR 24200 PE": the ordinal suffix is
+  // superscripted and the blue W badge marks a weekly expiry.
+  Widget _symbolRich(PositionItem p) {
+    final base = inter(fontSize: 12.3, color: AppTheme.textPrimary);
+    final tokens = p.symbol.split(' ');
+    final spans = <InlineSpan>[];
+    final ord = RegExp(r'^(\d+)(st|nd|rd|th)$', caseSensitive: false);
+    var badgeAdded = false;
+    for (var t = 0; t < tokens.length; t++) {
+      if (t > 0) spans.add(TextSpan(text: ' ', style: base));
+      final tok = tokens[t];
+      final m = ord.firstMatch(tok);
+      if (m != null) {
+        spans.add(TextSpan(text: m.group(1), style: base));
+        spans.add(WidgetSpan(
+          alignment: PlaceholderAlignment.top,
+          child: Transform.translate(
+            offset: const Offset(0.5, -1),
+            child: Text(m.group(2)!.toLowerCase(),
+                style: inter(fontSize: 8, color: AppTheme.textPrimary)),
+          ),
+        ));
+        if (p.weekly && !badgeAdded) {
+          spans.add(const WidgetSpan(
+            alignment: PlaceholderAlignment.middle,
+            child: Padding(padding: EdgeInsets.symmetric(horizontal: 4), child: _WBadge()),
+          ));
+          badgeAdded = true;
+        }
+      } else {
+        spans.add(TextSpan(text: tok, style: base));
+      }
+    }
+    if (p.weekly && !badgeAdded) {
+      spans.add(const WidgetSpan(
+        alignment: PlaceholderAlignment.middle,
+        child: Padding(padding: EdgeInsets.only(left: 4), child: _WBadge()),
+      ));
+    }
+    return Text.rich(TextSpan(children: spans), maxLines: 1, overflow: TextOverflow.ellipsis);
   }
 
   Widget _empty(String msg) => Center(
@@ -434,6 +481,22 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
         Text(label,
             style: inter(fontSize: 10.6, fontWeight: FontWeight.w500, color: AppTheme.blue)),
       ],
+    );
+  }
+}
+
+/// Generic blue circular "W" badge marking a weekly-expiry instrument.
+class _WBadge extends StatelessWidget {
+  const _WBadge();
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 15,
+      height: 15,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(color: AppTheme.blue, shape: BoxShape.circle),
+      child: Text('W',
+          style: inter(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white)),
     );
   }
 }

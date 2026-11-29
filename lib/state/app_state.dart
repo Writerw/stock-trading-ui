@@ -1,5 +1,6 @@
 import 'dart:async';
 import 'dart:math';
+import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 
 /// Indian-grouped number formatting: 1,00,000.00 / 13,228.55 / 64.25
@@ -63,6 +64,7 @@ class PositionItem {
   double ltpMin;
   double ltpMax;
   String product; // NRML / MIS / CNC / HOLDING
+  bool weekly; // shows the blue "W" badge after the expiry day
   DateTime nextTick;
 
   PositionItem({
@@ -74,10 +76,49 @@ class PositionItem {
     required this.ltpMin,
     required this.ltpMax,
     required this.product,
+    this.weekly = false,
   }) : nextTick = DateTime.now();
 
   double get pnl => (ltp - avg) * qty;
   bool get up => pnl >= 0;
+}
+
+/// An order row (Open or Executed tab).
+class OrderEntry {
+  String symbol;
+  String exchange; // NSE / BSE / CDS / NFO / MCX
+  bool buy;
+  int qtyFilled;
+  int qtyTotal;
+  String product; // CNC / MIS / NRML / CO
+  String orderType; // LIMIT / MARKET / SL / SL-M
+  double price;
+  double trigger;
+  double ltp;
+  String time; // "13:39:12"
+  bool executed; // false = Open tab, true = Executed tab
+
+  OrderEntry({
+    required this.symbol,
+    required this.exchange,
+    required this.buy,
+    required this.qtyFilled,
+    required this.qtyTotal,
+    required this.product,
+    required this.orderType,
+    required this.price,
+    required this.trigger,
+    required this.ltp,
+    required this.time,
+    this.executed = false,
+  });
+
+  String get status => executed ? 'COMPLETE' : 'OPEN';
+  String get qtyStr => '$qtyFilled/$qtyTotal';
+  String get priceStr => trigger > 0
+      ? '${price.toStringAsFixed(2)} / ${trigger.toStringAsFixed(2)} trg.'
+      : price.toStringAsFixed(2);
+  String get tags => '$exchange   $product   $orderType';
 }
 
 /// Single app-wide mutable store. Access via AppState.I.
@@ -99,9 +140,15 @@ class AppState extends ChangeNotifier {
   // ── Account ──
   String accountName = 'Demo User';
   String accountEmail = 'demo@zerodha.com';
+  Uint8List? accountImage; // profile picture from gallery
 
   final List<HoldingItem> holdings = [];
   final List<PositionItem> positions = [];
+  final List<OrderEntry> openOrders = [];
+  final List<OrderEntry> executedOrders = [];
+
+  // Live-tick speed: 0.0 = slow, 1.0 = fast. Default mid.
+  double speed = 0.5;
 
   Timer? _timer;
   final Random _rng = Random();
@@ -126,9 +173,40 @@ class AppState extends ChangeNotifier {
   }
 
   // ── Account actions ──
-  void setAccount(String name, String email) {
+  void setAccount(String name, String email, {Uint8List? image}) {
     accountName = name;
     accountEmail = email;
+    if (image != null) accountImage = image;
+    notifyListeners();
+  }
+
+  void setSpeed(double v) {
+    speed = v.clamp(0.0, 1.0);
+    notifyListeners();
+  }
+
+  // ── Orders actions ──
+  List<OrderEntry> ordersFor(bool executed) => executed ? executedOrders : openOrders;
+
+  void addOrder(OrderEntry o) {
+    (o.executed ? executedOrders : openOrders).add(o);
+    notifyListeners();
+  }
+
+  void updateOrder(bool executed, int i, OrderEntry o) {
+    final from = executed ? executedOrders : openOrders;
+    // allow moving between Open/Executed if the flag changed
+    if (o.executed != executed) {
+      from.removeAt(i);
+      (o.executed ? executedOrders : openOrders).add(o);
+    } else {
+      from[i] = o;
+    }
+    notifyListeners();
+  }
+
+  void removeOrder(bool executed, int i) {
+    (executed ? executedOrders : openOrders).removeAt(i);
     notifyListeners();
   }
 
@@ -183,12 +261,28 @@ class AppState extends ChangeNotifier {
     _timer = Timer.periodic(const Duration(milliseconds: 250), (_) => _tick());
   }
 
-  Duration _randGap() =>
-      Duration(milliseconds: 1500 + _rng.nextInt(8500)); // 1.5s–10s
+  // Interval between ticks, driven by `speed` (0 slow .. 1 fast).
+  Duration _randGap() {
+    final lo = (5000 + (300 - 5000) * speed).round(); // 5s slow -> 0.3s fast
+    final hi = (15000 + (1500 - 15000) * speed).round(); // 15s slow -> 1.5s fast
+    final span = (hi - lo).clamp(1, 1 << 30);
+    return Duration(milliseconds: lo + _rng.nextInt(span));
+  }
 
   double _randIn(double a, double b) {
     if (b <= a) return a;
     return a + _rng.nextDouble() * (b - a);
+  }
+
+  // Immediately re-roll every price (used by pull-to-refresh).
+  void refreshNow() {
+    for (final h in holdings) {
+      h.ltp = _randIn(h.ltpMin, h.ltpMax);
+    }
+    for (final p in positions) {
+      p.ltp = _randIn(p.ltpMin, p.ltpMax);
+    }
+    notifyListeners();
   }
 
   void _tick() {
@@ -220,9 +314,19 @@ class AppState extends ChangeNotifier {
       HoldingItem(symbol: 'IDFC', qty: 11, avg: 80.24, prevClose: 90.38, ltp: 90.03, ltpMin: 88.5, ltpMax: 92.0),
     ]);
     positions.addAll([
-      PositionItem(symbol: 'NIFTY2351118700CE', exchange: 'NFO', qty: -50, avg: 1.65, ltp: 2.65, ltpMin: 1.0, ltpMax: 4.0, product: 'NRML'),
+      PositionItem(symbol: 'NIFTY 14th MAR 24200 PE', exchange: 'NFO', qty: 50, avg: 45.20, ltp: 49.00, ltpMin: 40, ltpMax: 55, product: 'NRML', weekly: true),
       PositionItem(symbol: 'GOLDPETAL23MAYFUT', exchange: 'MCX', qty: 1, avg: 6134.00, ltp: 6138.00, ltpMin: 6120, ltpMax: 6160, product: 'NRML'),
       PositionItem(symbol: 'IDFCFIRSTB', exchange: 'NSE', qty: 1, avg: 64.70, ltp: 64.45, ltpMin: 64.0, ltpMax: 66.0, product: 'CNC'),
+    ]);
+    openOrders.addAll([
+      OrderEntry(symbol: 'PNB', exchange: 'NSE', buy: false, qtyFilled: 0, qtyTotal: 1, product: 'CO', orderType: 'SL-M', price: 0.00, trigger: 48.50, ltp: 49.30, time: '13:39:12'),
+      OrderEntry(symbol: 'INFY', exchange: 'NSE', buy: true, qtyFilled: 0, qtyTotal: 1, product: 'CO', orderType: 'LIMIT', price: 49.50, trigger: 48.50, ltp: 1246.90, time: '13:39:12'),
+      OrderEntry(symbol: 'SBIN', exchange: 'BSE', buy: true, qtyFilled: 0, qtyTotal: 1, product: 'MIS', orderType: 'SL', price: 585.00, trigger: 585.00, ltp: 586.50, time: '13:32:12'),
+      OrderEntry(symbol: 'VEDL', exchange: 'NSE', buy: true, qtyFilled: 0, qtyTotal: 1, product: 'CNC', orderType: 'SL-M', price: 0.00, trigger: 290.00, ltp: 279.45, time: '13:29:52'),
+    ]);
+    executedOrders.addAll([
+      OrderEntry(symbol: 'RELIANCE', exchange: 'NSE', buy: true, qtyFilled: 5, qtyTotal: 5, product: 'CNC', orderType: 'MARKET', price: 2456.75, trigger: 0, ltp: 2460.10, time: '09:45:02', executed: true),
+      OrderEntry(symbol: 'TATAMOTORS', exchange: 'NSE', buy: false, qtyFilled: 10, qtyTotal: 10, product: 'MIS', orderType: 'LIMIT', price: 512.30, trigger: 0, ltp: 511.80, time: '10:12:44', executed: true),
     ]);
   }
 }

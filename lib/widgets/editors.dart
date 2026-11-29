@@ -1,5 +1,7 @@
+import 'dart:typed_data';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:image_picker/image_picker.dart';
 import '../theme/kite_text.dart';
 import '../theme/app_theme.dart';
 import '../state/app_state.dart';
@@ -11,6 +13,7 @@ class _Field extends StatelessWidget {
   final TextEditingController controller;
   final String? hint;
   final TextInputType keyboard;
+  final bool numeric; // only numeric fields filter to digits
   final bool allowNegative;
   final ValueChanged<String>? onChanged;
   const _Field({
@@ -18,13 +21,14 @@ class _Field extends StatelessWidget {
     required this.controller,
     this.hint,
     this.keyboard = TextInputType.text,
+    this.numeric = false,
     this.allowNegative = false,
     this.onChanged,
   });
 
   @override
   Widget build(BuildContext context) {
-    final isNum = keyboard != TextInputType.text;
+    final isNum = numeric;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -204,6 +208,7 @@ class _AccountSheet extends StatefulWidget {
 class _AccountSheetState extends State<_AccountSheet> {
   late final _name = TextEditingController(text: AppState.I.accountName);
   late final _email = TextEditingController(text: AppState.I.accountEmail);
+  Uint8List? _image = AppState.I.accountImage;
 
   @override
   void dispose() {
@@ -212,10 +217,42 @@ class _AccountSheetState extends State<_AccountSheet> {
     super.dispose();
   }
 
+  Future<void> _pick() async {
+    try {
+      final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
+      if (x != null) {
+        final bytes = await x.readAsBytes();
+        setState(() => _image = bytes);
+      }
+    } catch (_) {/* picker cancelled or unavailable */}
+  }
+
   @override
   Widget build(BuildContext context) {
     return _sheetShell('Edit profile', [
-      _Field(label: 'Name', controller: _name, hint: 'Your name'),
+      Center(
+        child: GestureDetector(
+          onTap: _pick,
+          child: Column(
+            children: [
+              Container(
+                width: 84,
+                height: 84,
+                decoration: const BoxDecoration(color: AppTheme.chipBlueBg, shape: BoxShape.circle),
+                clipBehavior: Clip.antiAlias,
+                child: _image != null
+                    ? Image.memory(_image!, fit: BoxFit.cover)
+                    : const Icon(Icons.person, size: 44, color: AppTheme.avatarText),
+              ),
+              const SizedBox(height: 8),
+              Text('Upload photo',
+                  style: inter(fontSize: 13, fontWeight: FontWeight.w500, color: AppTheme.blue)),
+            ],
+          ),
+        ),
+      ),
+      const SizedBox(height: 18),
+      _Field(label: 'Name', controller: _name, hint: 'Your name', keyboard: TextInputType.name),
       const SizedBox(height: 14),
       _Field(label: 'Email', controller: _email, hint: 'you@example.com', keyboard: TextInputType.emailAddress),
       const SizedBox(height: 22),
@@ -223,6 +260,7 @@ class _AccountSheetState extends State<_AccountSheet> {
         AppState.I.setAccount(
           _name.text.trim().isEmpty ? AppState.I.accountName : _name.text.trim(),
           _email.text.trim().isEmpty ? AppState.I.accountEmail : _email.text.trim(),
+          image: _image,
         );
         Navigator.pop(context);
       }),
@@ -265,21 +303,21 @@ class _HoldingSheetState extends State<_HoldingSheet> {
       _Field(label: 'Symbol', controller: _symbol, hint: 'e.g. RELIANCE'),
       const SizedBox(height: 12),
       Row(children: [
-        Expanded(child: _Field(label: 'Quantity', controller: _qty, hint: '0', keyboard: TextInputType.number, onChanged: (_) => setState(() {}))),
+        Expanded(child: _Field(label: 'Quantity', controller: _qty, hint: '0', numeric: true, keyboard: TextInputType.number, onChanged: (_) => setState(() {}))),
         const SizedBox(width: 12),
-        Expanded(child: _Field(label: 'Avg price', controller: _avg, hint: '0.00', keyboard: TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}))),
+        Expanded(child: _Field(label: 'Avg price', controller: _avg, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}))),
       ]),
       const SizedBox(height: 12),
       Row(children: [
-        Expanded(child: _Field(label: 'LTP', controller: _ltp, hint: '0.00', keyboard: TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}))),
+        Expanded(child: _Field(label: 'LTP', controller: _ltp, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}))),
         const SizedBox(width: 12),
-        Expanded(child: _Field(label: 'Prev close', controller: _prev, hint: '0.00', keyboard: TextInputType.numberWithOptions(decimal: true))),
+        Expanded(child: _Field(label: 'Prev close', controller: _prev, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true))),
       ]),
       const SizedBox(height: 12),
       Row(children: [
-        Expanded(child: _Field(label: 'LTP min', controller: _min, hint: '0.00', keyboard: TextInputType.numberWithOptions(decimal: true))),
+        Expanded(child: _Field(label: 'LTP min', controller: _min, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true))),
         const SizedBox(width: 12),
-        Expanded(child: _Field(label: 'LTP max', controller: _max, hint: '0.00', keyboard: TextInputType.numberWithOptions(decimal: true))),
+        Expanded(child: _Field(label: 'LTP max', controller: _max, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true))),
       ]),
       const SizedBox(height: 16),
       Container(
@@ -348,6 +386,7 @@ class _PositionSheetState extends State<_PositionSheet> {
   late final _min = TextEditingController(text: widget.existing?.ltpMin.toString() ?? '');
   late final _max = TextEditingController(text: widget.existing?.ltpMax.toString() ?? '');
   late String _product = widget.existing?.product ?? 'NRML';
+  late bool _weekly = widget.existing?.weekly ?? false;
 
   double _d(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
   int _i(TextEditingController c) => int.tryParse(c.text.trim()) ?? 0;
@@ -368,18 +407,44 @@ class _PositionSheetState extends State<_PositionSheet> {
       const SizedBox(height: 6),
       _Segmented(options: const ['NRML', 'MIS', 'CNC'], value: _product, onChanged: (v) => setState(() => _product = v)),
       const SizedBox(height: 12),
+      GestureDetector(
+        onTap: () => setState(() => _weekly = !_weekly),
+        behavior: HitTestBehavior.opaque,
+        child: Row(
+          children: [
+            Container(
+              width: 22,
+              height: 22,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(
+                  color: AppTheme.blue, shape: BoxShape.circle),
+              child: Text('W', style: inter(fontSize: 12, fontWeight: FontWeight.w700, color: Colors.white)),
+            ),
+            const SizedBox(width: 10),
+            Text('Weekly expiry (show W badge)',
+                style: inter(fontSize: 13, color: AppTheme.textPrimary)),
+            const Spacer(),
+            Switch(
+              value: _weekly,
+              activeColor: AppTheme.blue,
+              onChanged: (v) => setState(() => _weekly = v),
+            ),
+          ],
+        ),
+      ),
+      const SizedBox(height: 4),
       Row(children: [
-        Expanded(child: _Field(label: 'Quantity (- for sell)', controller: _qty, hint: '0', keyboard: TextInputType.number, allowNegative: true, onChanged: (_) => setState(() {}))),
+        Expanded(child: _Field(label: 'Quantity (- for sell)', controller: _qty, hint: '0', numeric: true, keyboard: TextInputType.number, allowNegative: true, onChanged: (_) => setState(() {}))),
         const SizedBox(width: 12),
-        Expanded(child: _Field(label: 'Avg price', controller: _avg, hint: '0.00', keyboard: TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}))),
+        Expanded(child: _Field(label: 'Avg price', controller: _avg, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {}))),
       ]),
       const SizedBox(height: 12),
-      _Field(label: 'LTP', controller: _ltp, hint: '0.00', keyboard: TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {})),
+      _Field(label: 'LTP', controller: _ltp, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true), onChanged: (_) => setState(() {})),
       const SizedBox(height: 12),
       Row(children: [
-        Expanded(child: _Field(label: 'LTP min', controller: _min, hint: '0.00', keyboard: TextInputType.numberWithOptions(decimal: true))),
+        Expanded(child: _Field(label: 'LTP min', controller: _min, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true))),
         const SizedBox(width: 12),
-        Expanded(child: _Field(label: 'LTP max', controller: _max, hint: '0.00', keyboard: TextInputType.numberWithOptions(decimal: true))),
+        Expanded(child: _Field(label: 'LTP max', controller: _max, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true))),
       ]),
       const SizedBox(height: 16),
       Container(
@@ -407,6 +472,7 @@ class _PositionSheetState extends State<_PositionSheet> {
           ltpMin: _d(_min) == 0 ? ltpV * 0.9 : _d(_min),
           ltpMax: _d(_max) == 0 ? ltpV * 1.1 : _d(_max),
           product: _product,
+          weekly: _weekly,
         );
         if (widget.index != null) {
           AppState.I.updatePosition(widget.index!, item);
@@ -419,6 +485,117 @@ class _PositionSheetState extends State<_PositionSheet> {
         const SizedBox(height: 10),
         _submitBtn('Delete', () {
           AppState.I.removePosition(widget.index!);
+          Navigator.pop(context);
+        }, color: AppTheme.red),
+      ],
+    ]);
+  }
+}
+
+// ─────────────────────────── Order editor ───────────────────────────
+
+/// [executedTab] = which tab the add/edit was launched from.
+void showOrderEditor(BuildContext context,
+    {OrderEntry? existing, int? index, required bool executedTab}) {
+  _open(context, _OrderSheet(existing: existing, index: index, executedTab: executedTab));
+}
+
+class _OrderSheet extends StatefulWidget {
+  final OrderEntry? existing;
+  final int? index;
+  final bool executedTab;
+  const _OrderSheet({this.existing, this.index, required this.executedTab});
+  @override
+  State<_OrderSheet> createState() => _OrderSheetState();
+}
+
+class _OrderSheetState extends State<_OrderSheet> {
+  late final _symbol = TextEditingController(text: widget.existing?.symbol ?? '');
+  late final _exchange = TextEditingController(text: widget.existing?.exchange ?? 'NSE');
+  late final _qf = TextEditingController(text: widget.existing?.qtyFilled.toString() ?? '0');
+  late final _qt = TextEditingController(text: widget.existing?.qtyTotal.toString() ?? '1');
+  late final _price = TextEditingController(text: widget.existing?.price.toString() ?? '');
+  late final _trigger = TextEditingController(text: widget.existing?.trigger.toString() ?? '0');
+  late final _ltp = TextEditingController(text: widget.existing?.ltp.toString() ?? '');
+  late final _time = TextEditingController(text: widget.existing?.time ?? '09:15:00');
+  late bool _buy = widget.existing?.buy ?? true;
+  late String _product = widget.existing?.product ?? 'CNC';
+  late String _type = widget.existing?.orderType ?? 'LIMIT';
+  late bool _executed = widget.existing?.executed ?? widget.executedTab;
+
+  double _d(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
+  int _i(TextEditingController c) => int.tryParse(c.text.trim()) ?? 0;
+
+  @override
+  Widget build(BuildContext context) {
+    return _sheetShell(widget.existing == null ? 'Add order' : 'Edit order', [
+      Row(children: [
+        Expanded(flex: 3, child: _Field(label: 'Symbol', controller: _symbol, hint: 'e.g. INFY')),
+        const SizedBox(width: 12),
+        Expanded(flex: 2, child: _Field(label: 'Exchange', controller: _exchange, hint: 'NSE')),
+      ]),
+      const SizedBox(height: 14),
+      Text('Side', style: inter(fontSize: 12, fontWeight: FontWeight.w500, color: AppTheme.textSecondary)),
+      const SizedBox(height: 6),
+      _Segmented(options: const ['BUY', 'SELL'], value: _buy ? 'BUY' : 'SELL', onChanged: (v) => setState(() => _buy = v == 'BUY')),
+      const SizedBox(height: 14),
+      Text('Product', style: inter(fontSize: 12, fontWeight: FontWeight.w500, color: AppTheme.textSecondary)),
+      const SizedBox(height: 6),
+      _Segmented(options: const ['CNC', 'MIS', 'NRML', 'CO'], value: _product, onChanged: (v) => setState(() => _product = v)),
+      const SizedBox(height: 14),
+      Text('Order type', style: inter(fontSize: 12, fontWeight: FontWeight.w500, color: AppTheme.textSecondary)),
+      const SizedBox(height: 6),
+      _Segmented(options: const ['LIMIT', 'MARKET', 'SL', 'SL-M'], value: _type, onChanged: (v) => setState(() => _type = v)),
+      const SizedBox(height: 14),
+      Row(children: [
+        Expanded(child: _Field(label: 'Qty filled', controller: _qf, hint: '0', numeric: true, keyboard: TextInputType.number)),
+        const SizedBox(width: 12),
+        Expanded(child: _Field(label: 'Qty total', controller: _qt, hint: '1', numeric: true, keyboard: TextInputType.number)),
+      ]),
+      const SizedBox(height: 12),
+      Row(children: [
+        Expanded(child: _Field(label: 'Price', controller: _price, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true))),
+        const SizedBox(width: 12),
+        Expanded(child: _Field(label: 'Trigger (0 = none)', controller: _trigger, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true))),
+      ]),
+      const SizedBox(height: 12),
+      Row(children: [
+        Expanded(child: _Field(label: 'LTP', controller: _ltp, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true))),
+        const SizedBox(width: 12),
+        Expanded(child: _Field(label: 'Time', controller: _time, hint: '09:15:00')),
+      ]),
+      const SizedBox(height: 14),
+      Text('Status', style: inter(fontSize: 12, fontWeight: FontWeight.w500, color: AppTheme.textSecondary)),
+      const SizedBox(height: 6),
+      _Segmented(options: const ['Open', 'Executed'], value: _executed ? 'Executed' : 'Open', onChanged: (v) => setState(() => _executed = v == 'Executed')),
+      const SizedBox(height: 20),
+      _submitBtn(widget.existing == null ? 'Add' : 'Save', () {
+        if (_symbol.text.trim().isEmpty) return;
+        final o = OrderEntry(
+          symbol: _symbol.text.trim().toUpperCase(),
+          exchange: _exchange.text.trim().isEmpty ? 'NSE' : _exchange.text.trim().toUpperCase(),
+          buy: _buy,
+          qtyFilled: _i(_qf),
+          qtyTotal: _i(_qt) == 0 ? 1 : _i(_qt),
+          product: _product,
+          orderType: _type,
+          price: _d(_price),
+          trigger: _d(_trigger),
+          ltp: _d(_ltp),
+          time: _time.text.trim().isEmpty ? '09:15:00' : _time.text.trim(),
+          executed: _executed,
+        );
+        if (widget.index != null) {
+          AppState.I.updateOrder(widget.executedTab, widget.index!, o);
+        } else {
+          AppState.I.addOrder(o);
+        }
+        Navigator.pop(context);
+      }),
+      if (widget.index != null) ...[
+        const SizedBox(height: 10),
+        _submitBtn('Delete', () {
+          AppState.I.removeOrder(widget.executedTab, widget.index!);
           Navigator.pop(context);
         }, color: AppTheme.red),
       ],
