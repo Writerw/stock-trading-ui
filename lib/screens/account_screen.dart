@@ -6,6 +6,9 @@ import '../widgets/kite_app_bar.dart';
 class AccountScreen extends StatelessWidget {
   const AccountScreen({super.key});
 
+  static const Color _nameGrey = Color(0xFF464653);
+  static const Color _emailGrey = Color(0xFF9D9DB1);
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -18,17 +21,16 @@ class AccountScreen extends StatelessWidget {
             // "Demo User" + bell, still on the grey band
             Container(
               color: AppTheme.topSection,
-              padding: const EdgeInsets.fromLTRB(10.56, 1.32, 10.56, 10.56),
+              padding: const EdgeInsets.fromLTRB(16.5, 2, 18, 12),
               child: Row(
                 children: [
                   Text(
                     'Demo User',
-                    style: inter(
-                        fontSize: 13.2, color: AppTheme.textSecondary),
+                    style: inter(fontSize: 17.4, color: _nameGrey), // F20.5
                   ),
                   const Spacer(),
                   const Icon(Icons.notifications_none,
-                      size: 18.48, color: AppTheme.textPrimary),
+                      size: 26, color: AppTheme.textPrimary),
                 ],
               ),
             ),
@@ -43,35 +45,36 @@ class AccountScreen extends StatelessWidget {
                         top: 0.0,
                         left: 0.0,
                         right: 0.0,
-                        height: 34.32,
+                        height: 40,
                         child: Container(color: AppTheme.topSection),
                       ),
                       Padding(
-                        padding: const EdgeInsets.symmetric(horizontal: 9.24),
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
                         child: _profileCard(),
                       ),
                     ],
                   ),
-                  const SizedBox(height: 19.8),
+                  const SizedBox(height: 22),
                   Padding(
-                    padding: const EdgeInsets.fromLTRB(10.56, 5.28, 10.56, 9.24),
+                    padding: const EdgeInsets.fromLTRB(20.5, 6, 20.5, 12),
                     child: Text(
                       'Account',
                       style: inter(
-                          fontSize: 11.22,
+                          fontSize: 14.5, // F17
                           fontWeight: FontWeight.w600,
                           color: AppTheme.textPrimary),
                     ),
                   ),
-                  const Divider(height: 0.33, thickness: 0.33, color: AppTheme.divider),
+                  const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
                   _row('Funds', Icons.currency_rupee),
                   _row('Mandates', Icons.event_repeat),
                   _row('App Code', Icons.lock_open_outlined),
                   _row('Profile', Icons.person_outline),
                   _row('Settings', Icons.settings_outlined),
                   _row('Connected apps', Icons.view_in_ar_outlined),
+                  _row('Console', Icons.bar_chart),
                   _row('Logout', Icons.logout),
-                  const SizedBox(height: 15.84),
+                  const SizedBox(height: 18),
                 ],
               ),
             ),
@@ -84,15 +87,15 @@ class AccountScreen extends StatelessWidget {
   Widget _profileCard() {
     return Material(
       elevation: 1,
-      borderRadius: BorderRadius.circular(6.6),
+      borderRadius: BorderRadius.circular(8),
       shadowColor: Colors.black.withOpacity(0.12),
       child: ClipRRect(
-        borderRadius: BorderRadius.circular(6.6),
+        borderRadius: BorderRadius.circular(8),
         child: Column(
           children: [
             Container(
               color: AppTheme.surface,
-              padding: const EdgeInsets.fromLTRB(13.2, 17.16, 13.2, 17.16),
+              padding: const EdgeInsets.fromLTRB(20.5, 16, 20.6, 16),
               child: Row(
                 children: [
                   Expanded(
@@ -101,28 +104,26 @@ class AccountScreen extends StatelessWidget {
                       children: [
                         Text(
                           'DEMOUSER',
-                          style: inter(
-                              fontSize: 17.16, color: AppTheme.textPrimary),
+                          style: inter(fontSize: 17.4, color: _nameGrey),
                         ),
-                        const SizedBox(height: 5.28),
+                        const SizedBox(height: 6),
                         Text(
                           'demo@zerodha.com',
-                          style: inter(
-                              fontSize: 9.9, color: AppTheme.metaGrey),
+                          style: inter(fontSize: 11.9, color: _emailGrey),
                         ),
                       ],
                     ),
                   ),
                   Container(
-                    width: 60.72,
-                    height: 60.72,
+                    width: 79,
+                    height: 79,
                     alignment: Alignment.center,
                     decoration: const BoxDecoration(
                         color: AppTheme.chipBlueBg, shape: BoxShape.circle),
                     child: Text(
                       'DU',
                       style: inter(
-                          fontSize: 19.8,
+                          fontSize: 31.9, // F37.5
                           fontWeight: FontWeight.w500,
                           color: AppTheme.avatarText),
                     ),
@@ -132,17 +133,17 @@ class AccountScreen extends StatelessWidget {
             ),
             Container(
               color: AppTheme.rowAltBg,
-              padding: const EdgeInsets.fromLTRB(13.2, 10.56, 13.2, 10.56),
+              padding: const EdgeInsets.fromLTRB(20.5, 12, 20.5, 12),
               child: Row(
                 children: [
                   Text(
                     'Privacy mode',
                     style: inter(
-                        fontSize: 11.22,
-                        fontWeight: FontWeight.w500,
+                        fontSize: 14.5, // F17
+                        fontWeight: FontWeight.w600,
                         color: AppTheme.textPrimary),
                   ),
-                  const Spacer(),
+                  const SizedBox(width: 23.6),
                   _toggleOff(),
                 ],
               ),
@@ -154,26 +155,34 @@ class AccountScreen extends StatelessWidget {
   }
 
   Widget _toggleOff() {
-    return Container(
-      width: 34.32,
-      height: 19.8,
-      decoration: BoxDecoration(
-        color: const Color(0xFFE3E3E8),
-        borderRadius: BorderRadius.circular(9.9),
-      ),
-      child: Align(
+    return SizedBox(
+      width: 32,
+      height: 20,
+      child: Stack(
         alignment: Alignment.centerLeft,
-        child: Padding(
-          padding: const EdgeInsets.all(1.98),
-          child: Container(
-            width: 15.84,
-            height: 15.84,
-            decoration: const BoxDecoration(
-              color: Colors.white,
-              shape: BoxShape.circle,
+        children: [
+          Container(
+            height: 14,
+            decoration: BoxDecoration(
+              color: const Color(0xFFCFCFD6),
+              borderRadius: BorderRadius.circular(7),
             ),
           ),
-        ),
+          Container(
+            width: 20,
+            height: 20,
+            decoration: BoxDecoration(
+              color: Colors.white,
+              shape: BoxShape.circle,
+              boxShadow: [
+                BoxShadow(
+                    color: Colors.black.withOpacity(0.2),
+                    blurRadius: 2,
+                    offset: const Offset(0, 1)),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -182,21 +191,20 @@ class AccountScreen extends StatelessWidget {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(10.56, 12.54, 10.56, 12.54),
+          padding: const EdgeInsets.fromLTRB(20.5, 19.5, 22, 19.5),
           child: Row(
             children: [
               Expanded(
                 child: Text(
                   label,
-                  style: inter(
-                      fontSize: 11.22, color: AppTheme.textPrimary),
+                  style: inter(fontSize: 14.5, color: AppTheme.textPrimary), // F17
                 ),
               ),
-              Icon(icon, size: 15.84, color: AppTheme.metaGrey),
+              Icon(icon, size: 20, color: _emailGrey),
             ],
           ),
         ),
-        const Divider(height: 0.33, thickness: 0.33, color: AppTheme.divider),
+        const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
       ],
     );
   }

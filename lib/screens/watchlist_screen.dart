@@ -19,7 +19,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: AppTheme.surface,
+      backgroundColor: AppTheme.topSection,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -34,11 +34,24 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
               ],
               selected: _selectedTab,
               onSelect: (i) => setState(() => _selectedTab = i),
+              tabPadding: 13,
+              underlineWidth: 35,
               trailing: _layersButton(),
             ),
             _searchBand(),
-            _newGroupRow(),
-            Expanded(child: _listWithAccent()),
+            // White content panel holding the "+ New group" row and the box
+            Expanded(
+              child: Container(
+                color: AppTheme.surface,
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    _newGroupRow(),
+                    Expanded(child: _defaultBox()),
+                  ],
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -47,30 +60,31 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
 
   Widget _layersButton() {
     return Padding(
-      padding: const EdgeInsets.only(right: 7.92, left: 1.32),
+      padding: const EdgeInsets.only(right: 11.8, left: 2),
       child: SizedBox(
-        width: 23.76,
-        height: 23.76,
+        width: 38,
+        height: 38,
         child: Stack(
           clipBehavior: Clip.none,
+          alignment: Alignment.center,
           children: [
             Container(
-              width: 23.76,
-              height: 23.76,
+              width: 38,
+              height: 38,
               decoration: const BoxDecoration(
                   color: AppTheme.layersBtn, shape: BoxShape.circle),
               child: const Icon(Icons.layers_outlined,
-                  color: AppTheme.blue, size: 13.2),
+                  color: AppTheme.blue, size: 20),
             ),
             Positioned(
-              right: 0.66,
-              top: 0.66,
+              right: 4,
+              top: 4,
               child: Container(
-                width: 9.9,
-                height: 9.9,
-                decoration:
-                    const BoxDecoration(color: AppTheme.blue, shape: BoxShape.circle),
-                child: const Icon(Icons.add, color: Colors.white, size: 7.26),
+                width: 14,
+                height: 14,
+                decoration: const BoxDecoration(
+                    color: AppTheme.layersBtn, shape: BoxShape.circle),
+                child: const Icon(Icons.add, color: AppTheme.blue, size: 11),
               ),
             ),
           ],
@@ -79,51 +93,41 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
     );
   }
 
-  // Search card floating over the grey band
+  // Search card floating over the grey band (no divider before the filter)
   Widget _searchBand() {
     return Container(
       color: AppTheme.topSection,
-      padding: const EdgeInsets.fromLTRB(7.92, 3.96, 7.92, 9.24),
+      padding: const EdgeInsets.fromLTRB(14.5, 4, 14.5, 7.6),
       child: Material(
         elevation: 1.5,
-        borderRadius: BorderRadius.circular(5.28),
-        shadowColor: Colors.black.withOpacity(0.15),
+        borderRadius: BorderRadius.circular(5),
+        shadowColor: Colors.black.withOpacity(0.12),
         child: Container(
-          height: 31.68,
+          height: 45.3,
           decoration: BoxDecoration(
             color: AppTheme.surface,
-            borderRadius: BorderRadius.circular(5.28),
+            borderRadius: BorderRadius.circular(5),
           ),
           child: Row(
             children: [
-              const SizedBox(width: 9.24),
-              const Icon(Icons.search, color: AppTheme.searchHint, size: 15.18),
-              const SizedBox(width: 6.6),
+              const SizedBox(width: 13.7),
+              const Icon(Icons.search, color: AppTheme.searchHint, size: 19.8),
+              const SizedBox(width: 9.9),
               Expanded(
                 child: Text(
                   'Search & add',
                   style: inter(
-                      fontSize: 10.23, color: AppTheme.searchHint),
+                      fontSize: 12.3, color: AppTheme.searchHint), // F14.5
                 ),
               ),
               Text(
                 '25/250',
                 style: inter(
-                    fontSize: 9.57, color: AppTheme.searchHint),
+                    fontSize: 11.9, color: AppTheme.searchHint), // F14
               ),
-              const SizedBox(width: 7.92),
-              Container(width: 0.66, height: 15.84, color: AppTheme.topSection),
-              const SizedBox(width: 3.96),
-              RotatedBox(
-                quarterTurns: 1,
-                child: IconButton(
-                  onPressed: () {},
-                  icon: const Icon(Icons.tune,
-                      color: AppTheme.textPrimary, size: 14.52),
-                  splashRadius: 13.2,
-                ),
-              ),
-              const SizedBox(width: 1.32),
+              const SizedBox(width: 12),
+              const Icon(Icons.tune, color: AppTheme.textPrimary, size: 19),
+              const SizedBox(width: 10.7),
             ],
           ),
         ),
@@ -133,66 +137,88 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
 
   Widget _newGroupRow() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10.56, 6.6, 11.88, 6.6),
+      padding: const EdgeInsets.fromLTRB(10.7, 8, 15.2, 8),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.end,
         children: [
-          const Icon(Icons.add, size: 13.2, color: AppTheme.blue),
-          const SizedBox(width: 2.64),
+          const Icon(Icons.add, size: 16, color: AppTheme.blue),
+          const SizedBox(width: 3),
           Text(
             'New group',
             style: inter(
-                fontSize: 10.56, fontWeight: FontWeight.w500, color: AppTheme.blue),
+                fontSize: 12.75, fontWeight: FontWeight.w400, color: AppTheme.blue), // F15
           ),
         ],
       ),
     );
   }
 
-  // Blue left accent + Default header + rows, all in one scroll
-  Widget _listWithAccent() {
-    return Row(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        Container(width: 1.98, color: AppTheme.blue),
-        Expanded(
-          child: ListView(
-            padding: EdgeInsets.zero,
-            children: [
-              Padding(
-                padding: const EdgeInsets.fromLTRB(10.56, 6.6, 10.56, 6.6),
-                child: Row(
-                  children: [
-                    Text(
-                      'Default ',
-                      style: inter(
-                          fontSize: 9.9,
-                          fontWeight: FontWeight.w600,
-                          color: AppTheme.textPrimary),
+  // Bordered "Default" box: blue left edge, pinned header, rows scroll inside.
+  Widget _defaultBox() {
+    return Container(
+      margin: const EdgeInsets.fromLTRB(10.7, 0, 10.7, 10),
+      decoration: BoxDecoration(
+        color: AppTheme.surface,
+        border: Border.all(color: const Color(0xFFE5E8F0), width: 1),
+        borderRadius: BorderRadius.circular(4),
+      ),
+      child: ClipRRect(
+        borderRadius: BorderRadius.circular(3),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Container(width: 3.6, color: const Color(0xFFA7BBF9)),
+            Expanded(
+              child: Column(
+                children: [
+                  _boxHeader(),
+                  const Divider(height: 0.6, thickness: 0.6, color: AppTheme.divider),
+                  Expanded(
+                    child: ListView.separated(
+                      padding: EdgeInsets.zero,
+                      itemCount: dummyStocks.length,
+                      separatorBuilder: (_, __) => const Divider(
+                          height: 0.6, thickness: 0.6, color: AppTheme.divider),
+                      itemBuilder: (_, i) => StockTile(stock: dummyStocks[i]),
                     ),
-                    Text(
-                      '(25)',
-                      style: inter(
-                          fontSize: 9.9,
-                          fontWeight: FontWeight.w500,
-                          color: AppTheme.textSecondary),
-                    ),
-                    const Spacer(),
-                    const Icon(Icons.add, size: 15.18, color: AppTheme.textPrimary),
-                    const SizedBox(width: 11.88),
-                    const Icon(Icons.crop_free, size: 11.88, color: AppTheme.textPrimary),
-                  ],
-                ),
+                  ),
+                ],
               ),
-              const Divider(height: 0.33, thickness: 0.33, color: AppTheme.divider),
-              for (int i = 0; i < dummyStocks.length; i++) ...[
-                StockTile(stock: dummyStocks[i]),
-                const Divider(height: 0.33, thickness: 0.33, color: AppTheme.divider),
-              ],
-            ],
-          ),
+            ),
+          ],
         ),
-      ],
+      ),
+    );
+  }
+
+  Widget _boxHeader() {
+    return SizedBox(
+      height: 28.6,
+      child: Padding(
+        padding: const EdgeInsets.only(left: 11.4, right: 12.6),
+        child: Row(
+          children: [
+            Text(
+              'Default ',
+              style: inter(
+                  fontSize: 10.6, // F12.5
+                  fontWeight: FontWeight.w600,
+                  color: const Color(0xFF464654)),
+            ),
+            Text(
+              '(25)',
+              style: inter(
+                  fontSize: 10.6,
+                  fontWeight: FontWeight.w500,
+                  color: const Color(0xFF9E9EB1)),
+            ),
+            const Spacer(),
+            const Icon(Icons.add, size: 17.7, color: AppTheme.textPrimary),
+            const SizedBox(width: 12),
+            const Icon(Icons.crop_free, size: 13.7, color: AppTheme.textPrimary),
+          ],
+        ),
+      ),
     );
   }
 }

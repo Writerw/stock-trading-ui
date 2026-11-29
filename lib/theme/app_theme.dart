@@ -11,7 +11,7 @@ class AppTheme {
   static const Color topSection = Color(0xFFEBECED);   // grey band behind tabs/search
   static const Color textPrimary = Color(0xFF424250);  // all dark text
   static const Color textSecondary = Color(0xFF9B9BAF); // secondary grey
-  static const Color indicesGrey = Color(0xFFB8B8C6);  // "INDICES" label
+  static const Color indicesGrey = Color(0xFF9D9DB1);  // "INDICES" label
   static const Color searchHint = Color(0xFF9B9BAF);   // placeholder grey
   static const Color blue = Color(0xFF4184F3);         // tabs / links / selected
   static const Color green = Color(0xFF4CAF50);         // up price

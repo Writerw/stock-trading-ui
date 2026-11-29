@@ -9,17 +9,19 @@ class KiteTab {
   const KiteTab(this.label, {this.badge, this.lock = false});
 }
 
-/// Horizontally scrollable tab row on the grey band, with a blue underline on
-/// the selected tab. Each tab is wrapped in IntrinsicWidth so the underline has
-/// a bounded width (a plain horizontal ListView gives items unbounded width,
-/// which makes `width: infinity` fail to lay out and the tabs render blank).
+/// Horizontally scrollable tab row on the grey band, with a short blue
+/// underline under the selected tab (left-aligned to the text start).
+///
+/// Sizes are the measured Kite values (reference device at system font scale
+/// 0.85) converted to true logical dp by ×0.85.
 class KiteTabs extends StatelessWidget {
   final List<KiteTab> tabs;
   final int selected;
   final ValueChanged<int> onSelect;
   final Widget? trailing; // e.g. the layers (+) button on the watchlist
   final bool centered; // center a small set of tabs (e.g. Portfolio)
-  final double tabPadding;
+  final double tabPadding; // half-gap between tabs
+  final double underlineWidth;
 
   const KiteTabs({
     super.key,
@@ -28,7 +30,8 @@ class KiteTabs extends StatelessWidget {
     required this.onSelect,
     this.trailing,
     this.centered = false,
-    this.tabPadding = 12,
+    this.tabPadding = 19,
+    this.underlineWidth = 23.6,
   });
 
   @override
@@ -58,7 +61,7 @@ class KiteTabs extends StatelessWidget {
         ],
       );
     }
-    return Container(color: AppTheme.topSection, height: 30.36, child: inner);
+    return Container(color: AppTheme.topSection, height: 37.7, child: inner);
   }
 
   Widget _tab(KiteTab t, int i) {
@@ -70,6 +73,7 @@ class KiteTabs extends StatelessWidget {
         padding: EdgeInsets.symmetric(horizontal: tabPadding),
         child: IntrinsicWidth(
           child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               Expanded(
                 child: Center(
@@ -79,27 +83,32 @@ class KiteTabs extends StatelessWidget {
                       Text(
                         t.label,
                         style: inter(
-                          fontSize: 9.9,
-                          fontWeight: sel ? FontWeight.w500 : FontWeight.w400,
+                          fontSize: 13.6, // F16 × 0.85
+                          fontWeight: FontWeight.w600,
                           color: sel ? AppTheme.blue : AppTheme.textPrimary,
                         ),
                       ),
                       if (t.lock) ...[
-                        const SizedBox(width: 3.3),
-                        const Icon(Icons.lock_outline, size: 9.24, color: AppTheme.textPrimary),
+                        const SizedBox(width: 4),
+                        const Icon(Icons.lock_outline, size: 12, color: AppTheme.textPrimary),
                       ],
                       if (t.badge != null) ...[
-                        const SizedBox(width: 4.62),
+                        const SizedBox(width: 5),
                         _badge(t.badge!, sel),
                       ],
                     ],
                   ),
                 ),
               ),
+              // short rounded underline, left-aligned to the text start
               Container(
-                height: 1.65,
-                width: double.infinity,
-                color: sel ? AppTheme.blue : Colors.transparent,
+                height: 2,
+                width: underlineWidth,
+                margin: const EdgeInsets.only(bottom: 2),
+                decoration: BoxDecoration(
+                  color: sel ? AppTheme.blue : Colors.transparent,
+                  borderRadius: BorderRadius.circular(1),
+                ),
               ),
             ],
           ),
@@ -110,8 +119,8 @@ class KiteTabs extends StatelessWidget {
 
   Widget _badge(int n, bool sel) {
     return Container(
-      width: 14.52,
-      height: 14.52,
+      width: 19.8,
+      height: 19.8,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: sel ? AppTheme.badgeActive : AppTheme.badgeInactive,
@@ -120,7 +129,7 @@ class KiteTabs extends StatelessWidget {
       child: Text(
         '$n',
         style: inter(
-          fontSize: 7.59,
+          fontSize: 10.2, // F12 × 0.85
           fontWeight: FontWeight.w500,
           color: Colors.white,
         ),

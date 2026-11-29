@@ -35,24 +35,23 @@ class _OrdersScreenState extends State<OrdersScreen> {
               selected: _tab,
               onSelect: (i) => setState(() => _tab = i),
             ),
-            // white panel with rounded top corners
             Expanded(
               child: Container(
                 decoration: const BoxDecoration(
                   color: AppTheme.surface,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(9.24)),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
                     _toolbar(),
-                    const Divider(height: 0.33, thickness: 0.33, color: AppTheme.divider),
+                    const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
                     Expanded(
                       child: ListView.separated(
                         padding: EdgeInsets.zero,
                         itemCount: openOrders.length,
                         separatorBuilder: (_, __) => const Divider(
-                            height: 0.33, thickness: 0.33, color: AppTheme.divider),
+                            height: 0.6, thickness: 0.5, color: AppTheme.divider),
                         itemBuilder: (context, i) => _orderRow(openOrders[i]),
                       ),
                     ),
@@ -68,22 +67,21 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
   Widget _toolbar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10.56, 8.58, 10.56, 8.58),
+      padding: const EdgeInsets.fromLTRB(20.2, 11, 20.5, 11),
       child: Row(
         children: [
-          const Icon(Icons.search, color: AppTheme.blue, size: 16.5),
-          const SizedBox(width: 15.84),
+          const Icon(Icons.search, color: AppTheme.blue, size: 20),
+          const SizedBox(width: 18),
           const RotatedBox(
             quarterTurns: 1,
-            child: Icon(Icons.tune, color: AppTheme.blue, size: 15.18),
+            child: Icon(Icons.tune, color: AppTheme.blue, size: 19),
           ),
           const Spacer(),
-          const Icon(Icons.radio_button_checked, color: AppTheme.blue, size: 13.86),
-          const SizedBox(width: 5.94),
+          const Icon(Icons.radio_button_checked, color: AppTheme.blue, size: 16),
+          const SizedBox(width: 6),
           Text(
             'Tradebook',
-            style: inter(
-                fontSize: 10.56, fontWeight: FontWeight.w500, color: AppTheme.blue),
+            style: inter(fontSize: 12.75, fontWeight: FontWeight.w500, color: AppTheme.blue),
           ),
         ],
       ),
@@ -92,19 +90,18 @@ class _OrdersScreenState extends State<OrdersScreen> {
 
   Widget _chip(String text, Color bg, Color fg) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 6.6, vertical: 3.3),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(1.98)),
+      padding: const EdgeInsets.symmetric(horizontal: 8.5, vertical: 5),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(2)),
       child: Text(
         text,
-        style: inter(
-            fontSize: 8.25, fontWeight: FontWeight.w500, color: fg),
+        style: inter(fontSize: 11.5, fontWeight: FontWeight.w500, color: fg), // F13.5
       ),
     );
   }
 
   Widget _orderRow(OrderItem o) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10.56, 9.9, 10.56, 9.9),
+      padding: const EdgeInsets.fromLTRB(20.2, 13, 20.5, 13),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -116,35 +113,28 @@ class _OrdersScreenState extends State<OrdersScreen> {
                 o.isBuy ? AppTheme.chipBlueBg : AppTheme.chipRedBg,
                 o.isBuy ? AppTheme.blue : AppTheme.red,
               ),
-              const SizedBox(width: 7.26),
-              Text(o.qty,
-                  style: inter(
-                      fontSize: 9.57, color: AppTheme.textPrimary)),
+              const SizedBox(width: 9.9),
+              Text(o.qty, style: inter(fontSize: 11.9, color: AppTheme.textPrimary)), // F14
               const Spacer(),
-              const Icon(Icons.access_time, size: 9.9, color: AppTheme.metaGrey),
-              const SizedBox(width: 2.64),
-              Text(o.time,
-                  style: inter(
-                      fontSize: 8.91, color: AppTheme.metaGrey)),
-              const SizedBox(width: 7.26),
+              const Icon(Icons.access_time, size: 14, color: AppTheme.metaGrey),
+              const SizedBox(width: 4),
+              Text(o.time, style: inter(fontSize: 11.9, color: AppTheme.metaGrey)),
+              const SizedBox(width: 9.5),
               _chip(o.status, AppTheme.chipGreyBg, AppTheme.textPrimary),
             ],
           ),
-          const SizedBox(height: 7.92),
+          const SizedBox(height: 10),
           // line 2: symbol + price
           Row(
             children: [
               Expanded(
                 child: Text(o.symbol,
-                    style: inter(
-                        fontSize: 10.89, color: AppTheme.textPrimary)),
+                    style: inter(fontSize: 14, color: AppTheme.textPrimary)), // F16.5
               ),
-              Text(o.price,
-                  style: inter(
-                      fontSize: 10.89, color: AppTheme.textPrimary)),
+              Text(o.price, style: inter(fontSize: 14, color: AppTheme.textPrimary)),
             ],
           ),
-          const SizedBox(height: 5.94),
+          const SizedBox(height: 8),
           // line 3: tags + LTP
           Row(
             children: [
@@ -154,32 +144,24 @@ class _OrdersScreenState extends State<OrdersScreen> {
                     Flexible(
                       child: Text(o.tags,
                           overflow: TextOverflow.ellipsis,
-                          style: inter(
-                              fontSize: 8.58, color: AppTheme.metaGrey)),
+                          style: inter(fontSize: 11.5, color: AppTheme.metaGrey)), // F13.5
                     ),
                     if (o.noteIcon != null) ...[
-                      const SizedBox(width: 5.94),
-                      Icon(o.noteIcon, size: 9.24, color: AppTheme.metaGrey),
+                      const SizedBox(width: 9.5),
+                      Icon(o.noteIcon, size: 13, color: AppTheme.metaGrey),
                     ],
                     if (o.noteText != null) ...[
-                      const SizedBox(width: 1.98),
+                      const SizedBox(width: 3),
                       Text(o.noteText!,
-                          style: inter(
-                              fontSize: 8.58, color: AppTheme.metaGrey)),
+                          style: inter(fontSize: 11.5, color: AppTheme.metaGrey)),
                     ],
                   ],
                 ),
               ),
               Text.rich(
                 TextSpan(children: [
-                  TextSpan(
-                      text: 'LTP ',
-                      style: inter(
-                          fontSize: 8.58, color: AppTheme.metaGrey)),
-                  TextSpan(
-                      text: o.ltp,
-                      style: inter(
-                          fontSize: 8.58, color: AppTheme.textPrimary)),
+                  TextSpan(text: 'LTP ', style: inter(fontSize: 11.9, color: AppTheme.metaGrey)),
+                  TextSpan(text: o.ltp, style: inter(fontSize: 11.9, color: AppTheme.textPrimary)),
                 ]),
               ),
             ],

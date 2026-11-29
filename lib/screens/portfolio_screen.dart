@@ -5,6 +5,9 @@ import '../theme/app_theme.dart';
 import '../widgets/kite_app_bar.dart';
 import '../widgets/kite_tabs.dart';
 
+/// Portfolio = Holdings + Positions. Sizes are the measured Kite values
+/// (reference device at system font scale 0.85) with font sizes ×0.85 so the
+/// app renders identically on a normal scale-1.0 device.
 class PortfolioScreen extends StatefulWidget {
   final int initialTab;
   const PortfolioScreen({super.key, this.initialTab = 0});
@@ -27,7 +30,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
             const KiteAppBar(title: 'Portfolio'),
             KiteTabs(
               centered: true,
-              tabPadding: 22,
+              tabPadding: 26,
               tabs: const [
                 KiteTab('Holdings', badge: 17),
                 KiteTab('Positions', badge: 8),
@@ -46,7 +49,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     return Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(7.92, 5.28, 7.92, 6.6),
+          padding: const EdgeInsets.fromLTRB(12, 6, 12, 8),
           child: card,
         ),
         Expanded(
@@ -54,7 +57,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
             width: double.infinity,
             decoration: const BoxDecoration(
               color: AppTheme.surface,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(9.24)),
+              borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
             ),
             clipBehavior: Clip.antiAlias,
             child: body,
@@ -64,25 +67,25 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     );
   }
 
-  Widget _cardShell(Widget child) {
+  Widget _cardShell(Widget child, {EdgeInsets? padding}) {
     return Material(
       elevation: 1.5,
-      borderRadius: BorderRadius.circular(5.28),
+      borderRadius: BorderRadius.circular(6),
       shadowColor: Colors.black.withOpacity(0.12),
       child: Container(
         width: double.infinity,
         decoration: BoxDecoration(
           color: AppTheme.surface,
-          borderRadius: BorderRadius.circular(5.28),
+          borderRadius: BorderRadius.circular(6),
         ),
-        padding: const EdgeInsets.fromLTRB(13.2, 11.88, 13.2, 11.88),
+        padding: padding ?? const EdgeInsets.fromLTRB(21, 15, 21, 15),
         child: child,
       ),
     );
   }
 
-  TextStyle _label() =>
-      inter(fontSize: 10.23, color: AppTheme.metaGrey);
+  TextStyle _grey(double size, {FontWeight w = FontWeight.w400}) =>
+      inter(fontSize: size, fontWeight: w, color: AppTheme.metaGrey);
 
   // ───────────────────────── HOLDINGS ─────────────────────────
   Widget _holdings() {
@@ -96,45 +99,41 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text('Invested', style: _label()),
-                    const SizedBox(height: 3.96),
+                    Text('Invested', style: _grey(12.3)), // F14.5
+                    const SizedBox(height: 5),
                     Text(holdingsInvested,
-                        style: inter(
-                            fontSize: 15.84, color: AppTheme.textPrimary)),
+                        style: inter(fontSize: 15.3, color: AppTheme.textPrimary)), // F18
                   ],
                 ),
                 const Spacer(),
                 Column(
                   crossAxisAlignment: CrossAxisAlignment.end,
                   children: [
-                    Text('Current', style: _label()),
-                    const SizedBox(height: 3.96),
+                    Text('Current', style: _grey(12.3)),
+                    const SizedBox(height: 5),
                     Text(holdingsCurrent,
-                        style: inter(
-                            fontSize: 15.84, color: AppTheme.textPrimary)),
+                        style: inter(fontSize: 15.3, color: AppTheme.textPrimary)),
                   ],
                 ),
               ],
             ),
-            const SizedBox(height: 10.56),
-            const Divider(height: 0.66, thickness: 0.4, color: AppTheme.divider),
-            const SizedBox(height: 9.24),
+            const SizedBox(height: 13),
+            const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
+            const SizedBox(height: 12),
             Row(
               children: [
-                Text('P&L', style: _label()),
+                Text('P&L', style: _grey(14.9)), // F17.5
                 const Spacer(),
                 Text(holdingsPnl,
-                    style: inter(
-                        fontSize: 13.2, color: AppTheme.green)),
-                const SizedBox(width: 7.92),
+                    style: inter(fontSize: 15.7, color: AppTheme.green)), // F18.5
+                const SizedBox(width: 6),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 6.6, vertical: 3.3),
+                  padding: const EdgeInsets.symmetric(horizontal: 8.8, vertical: 3),
                   decoration: BoxDecoration(
                       color: AppTheme.pillGreenBg,
-                      borderRadius: BorderRadius.circular(3.96)),
+                      borderRadius: BorderRadius.circular(4)),
                   child: Text(holdingsPnlPct,
-                      style: inter(
-                          fontSize: 9.24, color: AppTheme.green)),
+                      style: inter(fontSize: 10.2, color: AppTheme.green)), // F12
                 ),
               ],
             ),
@@ -144,33 +143,29 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       body: Column(
         children: [
           _holdingsToolbar(),
-          const Divider(height: 0.33, thickness: 0.33, color: AppTheme.divider),
+          const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
           Expanded(
             child: ListView.separated(
               padding: EdgeInsets.zero,
               itemCount: holdings.length,
               separatorBuilder: (_, __) => const Divider(
-                  height: 0.33, thickness: 0.33, color: AppTheme.divider),
+                  height: 0.6, thickness: 0.5, color: AppTheme.divider),
               itemBuilder: (context, i) => _holdingRow(holdings[i]),
             ),
           ),
-          // pinned Day's P&L footer
-          const Divider(height: 0.33, thickness: 0.33, color: AppTheme.divider),
+          const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
           Padding(
-            padding: const EdgeInsets.fromLTRB(10.56, 9.9, 10.56, 9.9),
+            padding: const EdgeInsets.fromLTRB(20.6, 12, 21.3, 12),
             child: Row(
               children: [
                 Text("Day's P&L",
-                    style: inter(
-                        fontSize: 10.56, color: AppTheme.textPrimary)),
+                    style: inter(fontSize: 12.75, color: AppTheme.textPrimary)), // F15
                 const Spacer(),
                 Text(holdingsDayPnl,
-                    style: inter(
-                        fontSize: 10.56, color: AppTheme.red)),
-                const SizedBox(width: 10.56),
+                    style: inter(fontSize: 12.3, color: AppTheme.red)),
+                const SizedBox(width: 12),
                 Text(holdingsDayPct,
-                    style: inter(
-                        fontSize: 10.56, color: AppTheme.red)),
+                    style: inter(fontSize: 11.5, color: AppTheme.red)),
               ],
             ),
           ),
@@ -181,34 +176,33 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
   Widget _holdingsToolbar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10.56, 7.92, 10.56, 7.92),
+      padding: const EdgeInsets.fromLTRB(20.6, 13, 21.3, 13),
       child: Row(
         children: [
-          const Icon(Icons.search, color: AppTheme.blue, size: 16.5),
-          const SizedBox(width: 14.52),
+          const Icon(Icons.search, color: AppTheme.blue, size: 20),
+          const SizedBox(width: 18),
           const RotatedBox(
               quarterTurns: 1,
-              child: Icon(Icons.tune, color: AppTheme.blue, size: 15.18)),
-          const SizedBox(width: 11.88),
+              child: Icon(Icons.tune, color: AppTheme.blue, size: 19)),
+          const SizedBox(width: 14),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 7.92, vertical: 4.62),
+            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
             decoration: BoxDecoration(
                 color: AppTheme.rowAltBg,
-                borderRadius: BorderRadius.circular(3.96)),
+                borderRadius: BorderRadius.circular(4)),
             child: Row(
               children: [
                 Text('Equity',
-                    style: inter(
-                        fontSize: 9.9, color: AppTheme.textPrimary)),
-                const SizedBox(width: 1.98),
+                    style: inter(fontSize: 10.6, color: AppTheme.textPrimary)), // F12.5
+                const SizedBox(width: 2),
                 const Icon(Icons.keyboard_arrow_down,
-                    size: 13.2, color: AppTheme.textPrimary),
+                    size: 16, color: AppTheme.textPrimary),
               ],
             ),
           ),
           const Spacer(),
           _toolAction(Icons.people_outline, 'Family'),
-          const SizedBox(width: 11.88),
+          const SizedBox(width: 14),
           _toolAction(Icons.donut_large, 'Analytics'),
         ],
       ),
@@ -218,7 +212,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   Widget _holdingRow(Holding h) {
     final c = h.up ? AppTheme.green : AppTheme.red;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10.56, 9.9, 10.56, 9.9),
+      padding: const EdgeInsets.fromLTRB(20.6, 12, 21.3, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -226,42 +220,30 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
             children: [
               Expanded(child: _qtyAvg(h.qty, h.avg, colorQty: false)),
               Text('${h.pnlPct >= 0 ? '+' : ''}${h.pnlPct.toStringAsFixed(2)}%',
-                  style: inter(fontSize: 9.57, color: c)),
+                  style: inter(fontSize: 10.6, color: c)),
             ],
           ),
-          const SizedBox(height: 6.6),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
                 child: Text(h.symbol,
-                    style: inter(
-                        fontSize: 10.89, color: AppTheme.textPrimary)),
+                    style: inter(fontSize: 12.3, color: AppTheme.textPrimary)), // F14.5
               ),
-              Text(h.pnlAbs,
-                  style: inter(fontSize: 10.89, color: c)),
+              Text(h.pnlAbs, style: inter(fontSize: 12.3, color: c)),
             ],
           ),
-          const SizedBox(height: 5.94),
+          const SizedBox(height: 7),
           Row(
             children: [
               Expanded(
                 child: Text('Invested ${h.invested}',
-                    style: inter(
-                        fontSize: 8.58, color: AppTheme.metaGrey)),
+                    style: inter(fontSize: 10.6, color: AppTheme.metaGrey)),
               ),
               Text.rich(TextSpan(children: [
-                TextSpan(
-                    text: 'LTP ',
-                    style: inter(
-                        fontSize: 8.58, color: AppTheme.metaGrey)),
-                TextSpan(
-                    text: '${h.ltp} ',
-                    style: inter(
-                        fontSize: 8.58, color: AppTheme.textPrimary)),
-                TextSpan(
-                    text: h.ltpPct,
-                    style: inter(
-                        fontSize: 8.58, color: AppTheme.metaGrey)),
+                TextSpan(text: 'LTP ', style: inter(fontSize: 10.6, color: AppTheme.metaGrey)),
+                TextSpan(text: '${h.ltp} ', style: inter(fontSize: 10.6, color: AppTheme.textPrimary)),
+                TextSpan(text: h.ltpPct, style: inter(fontSize: 10.6, color: AppTheme.metaGrey)),
               ])),
             ],
           ),
@@ -276,23 +258,24 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
       card: _cardShell(
         Column(
           children: [
-            Text('Total P&L', style: _label()),
-            const SizedBox(height: 5.28),
+            Text('Total P&L', style: _grey(12.3)),
+            const SizedBox(height: 6),
             Text(positionsTotalPnl,
-                style: inter(fontSize: 17.16, color: AppTheme.red)),
+                style: inter(fontSize: 15.7, color: AppTheme.red)), // F18.5
           ],
         ),
+        padding: const EdgeInsets.fromLTRB(21, 14, 21, 14),
       ),
       body: Column(
         children: [
           _positionsToolbar(),
-          const Divider(height: 0.33, thickness: 0.33, color: AppTheme.divider),
+          const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
           Expanded(
             child: ListView.separated(
               padding: EdgeInsets.zero,
               itemCount: positions.length,
               separatorBuilder: (_, __) => const Divider(
-                  height: 0.33, thickness: 0.33, color: AppTheme.divider),
+                  height: 0.6, thickness: 0.5, color: AppTheme.divider),
               itemBuilder: (context, i) => _positionRow(positions[i]),
             ),
           ),
@@ -303,19 +286,19 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
 
   Widget _positionsToolbar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10.56, 7.92, 10.56, 7.92),
+      padding: const EdgeInsets.fromLTRB(16.8, 13, 12.5, 13),
       child: Row(
         children: [
-          const Icon(Icons.search, color: AppTheme.blue, size: 16.5),
-          const SizedBox(width: 14.52),
+          const Icon(Icons.search, color: AppTheme.blue, size: 20),
+          const SizedBox(width: 18),
           const RotatedBox(
               quarterTurns: 1,
-              child: Icon(Icons.tune, color: AppTheme.blue, size: 15.18)),
-          const SizedBox(width: 13.2),
+              child: Icon(Icons.tune, color: AppTheme.blue, size: 19)),
+          const SizedBox(width: 16),
           _toolAction(Icons.segment, 'Group'),
           const Spacer(),
           _toolAction(Icons.candlestick_chart_outlined, 'Analyze'),
-          const SizedBox(width: 11.88),
+          const SizedBox(width: 14),
           _toolAction(Icons.donut_large, 'P&L'),
         ],
       ),
@@ -325,7 +308,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   Widget _positionRow(Position p) {
     final c = p.up ? AppTheme.green : AppTheme.red;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10.56, 9.9, 10.56, 9.9),
+      padding: const EdgeInsets.fromLTRB(16.8, 12, 12.5, 12),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -335,35 +318,26 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
               Row(children: [for (final ch in p.chips) _prodChip(ch)]),
             ],
           ),
-          const SizedBox(height: 7.26),
+          const SizedBox(height: 9),
           Row(
             children: [
               Expanded(
                 child: Text(p.symbol,
-                    style: inter(
-                        fontSize: 10.89, color: AppTheme.textPrimary)),
+                    style: inter(fontSize: 12.3, color: AppTheme.textPrimary)),
               ),
-              Text(p.pnl,
-                  style: inter(fontSize: 10.89, color: c)),
+              Text(p.pnl, style: inter(fontSize: 12.3, color: c)),
             ],
           ),
-          const SizedBox(height: 5.94),
+          const SizedBox(height: 7),
           Row(
             children: [
               Expanded(
                 child: Text(p.exchange,
-                    style: inter(
-                        fontSize: 8.58, color: AppTheme.metaGrey)),
+                    style: inter(fontSize: 10.6, color: AppTheme.metaGrey)),
               ),
               Text.rich(TextSpan(children: [
-                TextSpan(
-                    text: 'LTP ',
-                    style: inter(
-                        fontSize: 8.58, color: AppTheme.metaGrey)),
-                TextSpan(
-                    text: p.ltp,
-                    style: inter(
-                        fontSize: 8.58, color: AppTheme.textPrimary)),
+                TextSpan(text: 'LTP ', style: inter(fontSize: 10.6, color: AppTheme.metaGrey)),
+                TextSpan(text: p.ltp, style: inter(fontSize: 10.6, color: AppTheme.textPrimary)),
               ])),
             ],
           ),
@@ -379,14 +353,14 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
         : (qty < 0 ? AppTheme.red : AppTheme.blue);
     return Row(
       children: [
-        Text('Qty. ', style: inter(fontSize: 9.57, color: AppTheme.metaGrey)),
-        Text('$qty', style: inter(fontSize: 9.57, color: qtyColor)),
-        const SizedBox(width: 5.28),
+        Text('Qty. ', style: inter(fontSize: 10.6, color: AppTheme.metaGrey)),
+        Text('$qty', style: inter(fontSize: 10.6, color: qtyColor)),
+        const SizedBox(width: 6),
         if (!colorQty) ...[
-          Text('• ', style: inter(fontSize: 9.57, color: AppTheme.metaGrey)),
+          Text('• ', style: inter(fontSize: 10.6, color: AppTheme.metaGrey)),
         ],
-        Text('Avg. ', style: inter(fontSize: 9.57, color: AppTheme.metaGrey)),
-        Text(avg, style: inter(fontSize: 9.57, color: AppTheme.textPrimary)),
+        Text('Avg. ', style: inter(fontSize: 10.6, color: AppTheme.metaGrey)),
+        Text(avg, style: inter(fontSize: 10.6, color: AppTheme.textPrimary)),
       ],
     );
   }
@@ -412,23 +386,21 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
         break;
     }
     return Container(
-      margin: const EdgeInsets.only(left: 5.28),
-      padding: const EdgeInsets.symmetric(horizontal: 6.6, vertical: 3.96),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(1.98)),
+      margin: const EdgeInsets.only(left: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3.5),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(2)),
       child: Text(text,
-          style: inter(
-              fontSize: 8.25, fontWeight: FontWeight.w500, color: fg)),
+          style: inter(fontSize: 10.2, fontWeight: FontWeight.w500, color: fg)), // F12
     );
   }
 
   Widget _toolAction(IconData icon, String label) {
     return Row(
       children: [
-        Icon(icon, size: 13.86, color: AppTheme.blue),
-        const SizedBox(width: 3.96),
+        Icon(icon, size: 16, color: AppTheme.blue),
+        const SizedBox(width: 5),
         Text(label,
-            style: inter(
-                fontSize: 10.23, fontWeight: FontWeight.w500, color: AppTheme.blue)),
+            style: inter(fontSize: 10.6, fontWeight: FontWeight.w500, color: AppTheme.blue)),
       ],
     );
   }

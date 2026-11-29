@@ -15,7 +15,7 @@ import 'package:stock_app/main.dart';
 
 const double kDpr = 2.625;
 final double kFontScale = double.parse(
-    const String.fromEnvironment('FONT_SCALE', defaultValue: '0.87'));
+    const String.fromEnvironment('FONT_SCALE', defaultValue: '0.85'));
 
 Future<void> _loadFonts() async {
   final manifest =

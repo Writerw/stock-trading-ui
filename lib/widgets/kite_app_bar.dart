@@ -4,7 +4,11 @@ import '../theme/app_theme.dart';
 import '../version.dart';
 
 /// Title row shared by every screen: big title + yellow "Exit demo" pill +
-/// down chevron, on the grey top band.
+/// a custom thin down-chevron, on the grey top band.
+///
+/// Sizes are the measured Kite values (reference device at system font scale
+/// 0.85) converted to true logical dp by ×0.85, so the app renders the same
+/// on a normal scale-1.0 device.
 class KiteAppBar extends StatelessWidget {
   final String title;
   const KiteAppBar({super.key, required this.title});
@@ -13,48 +17,74 @@ class KiteAppBar extends StatelessWidget {
   Widget build(BuildContext context) {
     return Container(
       color: AppTheme.topSection,
-      padding: const EdgeInsets.fromLTRB(10.56, 6.6, 9.24, 6.6),
+      height: 55.6,
+      padding: const EdgeInsets.only(left: 16.5, right: 21.7),
       child: Row(
         children: [
-          Flexible(
-            child: Text(
-              title,
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-              style: inter(
-                fontSize: 16.5,
-                fontWeight: FontWeight.w600,
-                color: AppTheme.textPrimary,
-              ),
+          Text(
+            title,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: inter(
+              fontSize: 23.8, // F28 × 0.85
+              fontWeight: FontWeight.w600,
+              color: AppTheme.textPrimary,
+              letterSpacing: 0.3,
             ),
           ),
-          const SizedBox(width: 7.92),
+          const SizedBox(width: 17),
+          // Exit-demo pill
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8.58, vertical: 4.62),
+            height: 30.5,
+            padding: const EdgeInsets.only(left: 13.3, right: 12.6),
             decoration: BoxDecoration(
               color: AppTheme.exitDemo,
-              borderRadius: BorderRadius.circular(13.2),
+              borderRadius: BorderRadius.circular(15.25),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(Icons.logout, size: 10.56, color: AppTheme.textPrimary),
-                const SizedBox(width: 3.96),
+                const Icon(Icons.logout, size: 16, color: AppTheme.textPrimary),
+                const SizedBox(width: 6.9),
                 Text(
                   'Exit demo $kBuildVersion',
                   style: inter(
-                    fontSize: 9.24,
-                    fontWeight: FontWeight.w500,
+                    fontSize: 14, // F16.5 × 0.85
+                    fontWeight: FontWeight.w600,
                     color: AppTheme.textPrimary,
+                    letterSpacing: 0.45,
                   ),
                 ),
               ],
             ),
           ),
           const Spacer(),
-          const Icon(Icons.keyboard_arrow_down, size: 18.48, color: AppTheme.textPrimary),
+          CustomPaint(
+            size: const Size(21, 11.4),
+            painter: _ChevronPainter(),
+          ),
         ],
       ),
     );
   }
+}
+
+class _ChevronPainter extends CustomPainter {
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()
+      ..color = AppTheme.textPrimary
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2.5
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round;
+    final path = Path()
+      ..moveTo(0, 0)
+      ..lineTo(size.width / 2, size.height)
+      ..lineTo(size.width, 0);
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }

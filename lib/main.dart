@@ -20,10 +20,12 @@ class MyApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    // White status bar for light theme
+    // White status bar + white system navigation bar for light theme
     SystemChrome.setSystemUIOverlayStyle(const SystemUiOverlayStyle(
       statusBarColor: Colors.transparent,
       statusBarIconBrightness: Brightness.dark,
+      systemNavigationBarColor: Colors.white,
+      systemNavigationBarIconBrightness: Brightness.dark,
     ));
 
     return MaterialApp(
@@ -48,26 +50,27 @@ class _HomeScreenState extends State<HomeScreen> {
   late int _currentIndex = widget.initialIndex;
 
   static const Color _inactiveColor = Color(0xFF424250); // exact grey from the Kite screenshot
+  static const Color _activeColor = Color(0xFF4385F3); // Kite active nav blue
 
   // Builds a nav item using the traced SVG icon: blue when selected, grey when not.
   BottomNavigationBarItem _navItem(String name, String label) {
     return BottomNavigationBarItem(
       icon: Padding(
-        padding: const EdgeInsets.only(bottom: 3),
+        padding: const EdgeInsets.only(bottom: 4),
         child: SvgPicture.asset(
           'assets/icons/$name.svg',
-          width: 28,
-          height: 28,
+          width: 24,
+          height: 24,
           colorFilter: const ColorFilter.mode(_inactiveColor, BlendMode.srcIn),
         ),
       ),
       activeIcon: Padding(
-        padding: const EdgeInsets.only(bottom: 3),
+        padding: const EdgeInsets.only(bottom: 4),
         child: SvgPicture.asset(
           'assets/icons/$name.svg',
-          width: 28,
-          height: 28,
-          colorFilter: const ColorFilter.mode(AppTheme.blue, BlendMode.srcIn),
+          width: 24,
+          height: 24,
+          colorFilter: const ColorFilter.mode(_activeColor, BlendMode.srcIn),
         ),
       ),
       label: label,
@@ -106,11 +109,12 @@ class _HomeScreenState extends State<HomeScreen> {
           type: BottomNavigationBarType.fixed,
           backgroundColor: Colors.white,
           elevation: 0,
-          selectedItemColor: AppTheme.blue,
+          selectedItemColor: _activeColor,
           unselectedItemColor: _inactiveColor,
-          selectedFontSize: 11,
-          unselectedFontSize: 11,
-          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w500),
+          selectedFontSize: 11.9,
+          unselectedFontSize: 11.9,
+          selectedLabelStyle: const TextStyle(fontWeight: FontWeight.w400),
+          unselectedLabelStyle: const TextStyle(fontWeight: FontWeight.w400),
           items: [
             _navItem('watchlist', 'Watchlist'),
             _navItem('orders', 'Orders'),

@@ -19,11 +19,18 @@ class Stock {
   String get ltpDisplay => _grouped(ltp);
 
   // "-104.75 (-0.57%)" / "+41.35 (+0.42%)"
-  String get changeDisplay {
-    final sign = isPositive ? '+' : '-';
+  String get changeDisplay => '$changeAbsStr $changePctStr';
+
+  // Absolute change, minus sign only when negative: "-8.70" / "41.35"
+  String get changeAbsStr {
     final abs = changeAbs.abs().toStringAsFixed(2);
+    return isPositive ? abs : '-$abs';
+  }
+
+  // Bracketed percent with sign when negative: "(-0.07%)" / "(0.42%)"
+  String get changePctStr {
     final pct = changePct.abs().toStringAsFixed(2);
-    return '$sign$abs ($sign$pct%)';
+    return isPositive ? '($pct%)' : '(-$pct%)';
   }
 
   static String _grouped(double v) {

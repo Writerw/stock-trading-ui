@@ -39,13 +39,13 @@ class _IpoScreenState extends State<IpoScreen> {
               child: Container(
                 decoration: const BoxDecoration(
                   color: AppTheme.surface,
-                  borderRadius: BorderRadius.vertical(top: Radius.circular(9.24)),
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
                 ),
                 clipBehavior: Clip.antiAlias,
                 child: Column(
                   children: [
                     _toolbar(),
-                    const Divider(height: 0.33, thickness: 0.33, color: AppTheme.divider),
+                    const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
                     Expanded(
                       child: ListView(
                         padding: EdgeInsets.zero,
@@ -53,7 +53,7 @@ class _IpoScreenState extends State<IpoScreen> {
                           for (final ipo in ongoingIpos) ...[
                             _ipoRow(ipo),
                             const Divider(
-                                height: 0.33, thickness: 0.33, color: AppTheme.divider),
+                                height: 0.6, thickness: 0.5, color: AppTheme.divider),
                           ],
                           _viewUpcoming(),
                         ],
@@ -71,14 +71,14 @@ class _IpoScreenState extends State<IpoScreen> {
 
   Widget _toolbar() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10.56, 7.26, 7.92, 7.26),
+      padding: const EdgeInsets.fromLTRB(16.4, 9, 12, 9),
       child: Row(
         children: [
-          const Icon(Icons.search, color: AppTheme.blue, size: 16.5),
-          const SizedBox(width: 15.84),
+          const Icon(Icons.search, color: AppTheme.blue, size: 20),
+          const SizedBox(width: 18),
           const RotatedBox(
             quarterTurns: 1,
-            child: Icon(Icons.tune, color: AppTheme.blue, size: 15.18),
+            child: Icon(Icons.tune, color: AppTheme.blue, size: 19),
           ),
           const Spacer(),
           _seg0('Ongoing', 0),
@@ -95,16 +95,16 @@ class _IpoScreenState extends State<IpoScreen> {
       onTap: () => setState(() => _seg = i),
       behavior: HitTestBehavior.opaque,
       child: Container(
-        margin: const EdgeInsets.only(left: 2.64),
-        padding: const EdgeInsets.symmetric(horizontal: 9.24, vertical: 5.94),
+        margin: const EdgeInsets.only(left: 3),
+        padding: const EdgeInsets.symmetric(horizontal: 12.6, vertical: 7),
         decoration: BoxDecoration(
-          color: sel ? AppTheme.chipGreyBg : Colors.transparent,
-          borderRadius: BorderRadius.circular(3.96),
+          color: sel ? AppTheme.topSection : Colors.transparent,
+          borderRadius: BorderRadius.circular(4),
         ),
         child: Text(
           label,
           style: inter(
-            fontSize: 10.23,
+            fontSize: 11.9, // F14
             fontWeight: sel ? FontWeight.w500 : FontWeight.w400,
             color: sel ? AppTheme.blue : AppTheme.textPrimary,
           ),
@@ -115,73 +115,71 @@ class _IpoScreenState extends State<IpoScreen> {
 
   Widget _ipoRow(IpoItem ipo) {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10.56, 11.22, 10.56, 11.22),
+      padding: const EdgeInsets.fromLTRB(20.5, 14, 20.2, 14),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             ipo.company,
-            style: inter(fontSize: 9.57, color: AppTheme.metaGrey),
+            style: inter(fontSize: 11.9, color: AppTheme.indicesGrey), // F14 #9D9DB1
           ),
-          const SizedBox(height: 6.6),
+          const SizedBox(height: 8),
           Row(
             children: [
               Text(
                 ipo.symbol,
-                style: inter(fontSize: 11.22, color: AppTheme.textPrimary),
+                style: inter(fontSize: 14, color: AppTheme.textPrimary), // F16.5
               ),
               if (ipo.sme) ...[
-                const SizedBox(width: 6.6),
+                const SizedBox(width: 9.9),
                 Text(
                   'SME',
                   style: inter(
-                      fontSize: 8.25,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.blue),
+                      fontSize: 9.8, fontWeight: FontWeight.w500, color: AppTheme.blue), // F11.5
                 ),
               ],
               const Spacer(),
               if (ipo.openForApply)
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14.52, vertical: 5.94),
+                  width: 48.4,
+                  height: 24,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
-                      color: AppTheme.blue, borderRadius: BorderRadius.circular(2.64)),
+                      color: AppTheme.blue, borderRadius: BorderRadius.circular(3)),
                   child: Text(
                     'Apply',
                     style: inter(
-                        fontSize: 10.23,
-                        fontWeight: FontWeight.w500,
-                        color: Colors.white),
+                        fontSize: 12.3, fontWeight: FontWeight.w500, color: Colors.white), // F14.5
                   ),
                 )
               else
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10.56, vertical: 5.94),
+                  width: 64,
+                  height: 24,
+                  alignment: Alignment.center,
                   decoration: BoxDecoration(
                       color: AppTheme.chipGreyBg,
-                      borderRadius: BorderRadius.circular(2.64)),
+                      borderRadius: BorderRadius.circular(3)),
                   child: Text(
                     'CLOSED',
                     style: inter(
-                        fontSize: 8.91,
-                        fontWeight: FontWeight.w500,
-                        color: AppTheme.textPrimary),
+                        fontSize: 11.9, fontWeight: FontWeight.w500, color: AppTheme.textPrimary), // F14
                   ),
                 ),
             ],
           ),
-          const SizedBox(height: 6.6),
+          const SizedBox(height: 8),
           Row(
             children: [
               Expanded(
                 child: Text(
                   ipo.priceBand,
-                  style: inter(fontSize: 9.9, color: AppTheme.textPrimary),
+                  style: inter(fontSize: 11.9, color: AppTheme.textPrimary),
                 ),
               ),
               Text(
                 ipo.dates,
-                style: inter(fontSize: 9.9, color: AppTheme.textPrimary),
+                style: inter(fontSize: 11.9, color: AppTheme.textPrimary),
               ),
             ],
           ),
@@ -192,16 +190,16 @@ class _IpoScreenState extends State<IpoScreen> {
 
   Widget _viewUpcoming() {
     return Padding(
-      padding: const EdgeInsets.fromLTRB(10.56, 13.2, 10.56, 13.2),
+      padding: const EdgeInsets.fromLTRB(16.4, 16, 16.4, 16),
       child: Row(
         children: [
           Text(
             'View upcoming IPOs',
             style: inter(
-                fontSize: 10.89, fontWeight: FontWeight.w500, color: AppTheme.blue),
+                fontSize: 14.5, fontWeight: FontWeight.w500, color: AppTheme.blue), // F17
           ),
-          const SizedBox(width: 6.6),
-          const Icon(Icons.arrow_forward, size: 12.54, color: AppTheme.blue),
+          const SizedBox(width: 12),
+          const Icon(Icons.arrow_forward, size: 17.7, color: AppTheme.blue),
         ],
       ),
     );
