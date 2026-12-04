@@ -148,6 +148,44 @@ Widget _sheetShell(String title, List<Widget> children) {
   );
 }
 
+Widget _speedField(int value, ValueChanged<int> onChanged) {
+  return Column(
+    crossAxisAlignment: CrossAxisAlignment.start,
+    children: [
+      Row(
+        children: [
+          Text('Price change speed',
+              style: inter(fontSize: 12, fontWeight: FontWeight.w500, color: AppTheme.textSecondary)),
+          const Spacer(),
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+            decoration: BoxDecoration(color: AppTheme.chipBlueBg, borderRadius: BorderRadius.circular(4)),
+            child: Text('$value / 10',
+                style: inter(fontSize: 12, fontWeight: FontWeight.w600, color: AppTheme.blue)),
+          ),
+        ],
+      ),
+      Row(
+        children: [
+          Text('Slow', style: inter(fontSize: 11, color: AppTheme.textSecondary)),
+          Expanded(
+            child: Slider(
+              value: value.toDouble(),
+              min: 1,
+              max: 10,
+              divisions: 9,
+              activeColor: AppTheme.blue,
+              label: '$value',
+              onChanged: (v) => onChanged(v.round()),
+            ),
+          ),
+          Text('Fast', style: inter(fontSize: 11, color: AppTheme.textSecondary)),
+        ],
+      ),
+    ],
+  );
+}
+
 Widget _previewTile(String label, String value, Color color) {
   return Column(
     crossAxisAlignment: CrossAxisAlignment.start,
@@ -290,6 +328,7 @@ class _HoldingSheetState extends State<_HoldingSheet> {
   late final _prev = TextEditingController(text: widget.existing?.prevClose.toString() ?? '');
   late final _min = TextEditingController(text: widget.existing?.ltpMin.toString() ?? '');
   late final _max = TextEditingController(text: widget.existing?.ltpMax.toString() ?? '');
+  late int _speed = widget.existing?.speed ?? 5;
 
   double _d(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
   int _i(TextEditingController c) => int.tryParse(c.text.trim()) ?? 0;
@@ -319,7 +358,9 @@ class _HoldingSheetState extends State<_HoldingSheet> {
         const SizedBox(width: 12),
         Expanded(child: _Field(label: 'LTP max', controller: _max, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true))),
       ]),
-      const SizedBox(height: 16),
+      const SizedBox(height: 14),
+      _speedField(_speed, (v) => setState(() => _speed = v)),
+      const SizedBox(height: 10),
       Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: const Color(0xFFF7F8FA), borderRadius: BorderRadius.circular(8)),
@@ -344,6 +385,7 @@ class _HoldingSheetState extends State<_HoldingSheet> {
           ltp: ltpV,
           ltpMin: _d(_min) == 0 ? ltpV * 0.98 : _d(_min),
           ltpMax: _d(_max) == 0 ? ltpV * 1.02 : _d(_max),
+          speed: _speed,
         );
         if (widget.index != null) {
           AppState.I.updateHolding(widget.index!, item);
@@ -387,6 +429,7 @@ class _PositionSheetState extends State<_PositionSheet> {
   late final _max = TextEditingController(text: widget.existing?.ltpMax.toString() ?? '');
   late String _product = widget.existing?.product ?? 'NRML';
   late bool _weekly = widget.existing?.weekly ?? false;
+  late int _speed = widget.existing?.speed ?? 5;
 
   double _d(TextEditingController c) => double.tryParse(c.text.trim()) ?? 0;
   int _i(TextEditingController c) => int.tryParse(c.text.trim()) ?? 0;
@@ -446,7 +489,9 @@ class _PositionSheetState extends State<_PositionSheet> {
         const SizedBox(width: 12),
         Expanded(child: _Field(label: 'LTP max', controller: _max, hint: '0.00', numeric: true, keyboard: TextInputType.numberWithOptions(decimal: true))),
       ]),
-      const SizedBox(height: 16),
+      const SizedBox(height: 14),
+      _speedField(_speed, (v) => setState(() => _speed = v)),
+      const SizedBox(height: 10),
       Container(
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(color: const Color(0xFFF7F8FA), borderRadius: BorderRadius.circular(8)),
@@ -473,6 +518,7 @@ class _PositionSheetState extends State<_PositionSheet> {
           ltpMax: _d(_max) == 0 ? ltpV * 1.1 : _d(_max),
           product: _product,
           weekly: _weekly,
+          speed: _speed,
         );
         if (widget.index != null) {
           AppState.I.updatePosition(widget.index!, item);

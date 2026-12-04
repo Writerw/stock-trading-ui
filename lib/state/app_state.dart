@@ -34,6 +34,7 @@ class HoldingItem {
   double ltp;
   double ltpMin;
   double ltpMax;
+  int speed; // 1 (slow) .. 10 (fast)
   DateTime nextTick;
 
   HoldingItem({
@@ -44,6 +45,7 @@ class HoldingItem {
     required this.ltp,
     required this.ltpMin,
     required this.ltpMax,
+    this.speed = 5,
   }) : nextTick = DateTime.now();
 
   double get invested => avg * qty;
@@ -65,6 +67,7 @@ class PositionItem {
   double ltpMax;
   String product; // NRML / MIS / CNC / HOLDING
   bool weekly; // shows the blue "W" badge after the expiry day
+  int speed; // 1 (slow) .. 10 (fast)
   DateTime nextTick;
 
   PositionItem({
@@ -77,6 +80,7 @@ class PositionItem {
     required this.ltpMax,
     required this.product,
     this.weekly = false,
+    this.speed = 5,
   }) : nextTick = DateTime.now();
 
   double get pnl => (ltp - avg) * qty;
@@ -147,9 +151,6 @@ class AppState extends ChangeNotifier {
   final List<OrderEntry> openOrders = [];
   final List<OrderEntry> executedOrders = [];
 
-  // Live-tick speed: 0.0 = slow, 1.0 = fast. Default mid.
-  double speed = 0.5;
-
   Timer? _timer;
   final Random _rng = Random();
 
@@ -177,11 +178,6 @@ class AppState extends ChangeNotifier {
     accountName = name;
     accountEmail = email;
     if (image != null) accountImage = image;
-    notifyListeners();
-  }
-
-  void setSpeed(double v) {
-    speed = v.clamp(0.0, 1.0);
     notifyListeners();
   }
 
@@ -261,10 +257,11 @@ class AppState extends ChangeNotifier {
     _timer = Timer.periodic(const Duration(milliseconds: 250), (_) => _tick());
   }
 
-  // Interval between ticks, driven by `speed` (0 slow .. 1 fast).
-  Duration _randGap() {
-    final lo = (5000 + (300 - 5000) * speed).round(); // 5s slow -> 0.3s fast
-    final hi = (15000 + (1500 - 15000) * speed).round(); // 15s slow -> 1.5s fast
+  // Interval between ticks for one instrument, driven by its speed (1..10).
+  Duration _randGap(int speed) {
+    final t = ((speed.clamp(1, 10)) - 1) / 9.0; // 0 slow .. 1 fast
+    final lo = (6000 + (300 - 6000) * t).round(); // 6s slow -> 0.3s fast
+    final hi = (14000 + (1200 - 14000) * t).round(); // 14s slow -> 1.2s fast
     final span = (hi - lo).clamp(1, 1 << 30);
     return Duration(milliseconds: lo + _rng.nextInt(span));
   }
@@ -291,14 +288,14 @@ class AppState extends ChangeNotifier {
     for (final h in holdings) {
       if (now.isAfter(h.nextTick)) {
         h.ltp = _randIn(h.ltpMin, h.ltpMax);
-        h.nextTick = now.add(_randGap());
+        h.nextTick = now.add(_randGap(h.speed));
         changed = true;
       }
     }
     for (final p in positions) {
       if (now.isAfter(p.nextTick)) {
         p.ltp = _randIn(p.ltpMin, p.ltpMax);
-        p.nextTick = now.add(_randGap());
+        p.nextTick = now.add(_randGap(p.speed));
         changed = true;
       }
     }

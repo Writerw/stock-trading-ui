@@ -102,11 +102,6 @@ class AccountScreen extends StatelessWidget {
                       _row('Invite friends', Icons.person_add_alt_outlined),
                       _row('Licenses', Icons.description_outlined),
 
-                      const SizedBox(height: 14),
-                      const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
-                      _sectionHeader('Demo price speed'),
-                      _speedSlider(s),
-
                       _footer(),
                     ],
                   ),
@@ -220,25 +215,6 @@ class AccountScreen extends StatelessWidget {
         ),
         const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
       ],
-    );
-  }
-
-  Widget _speedSlider(AppState s) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20.5, 0, 20.5, 16),
-      child: Row(
-        children: [
-          Text('Slow', style: inter(fontSize: 12.5, color: AppTheme.textSecondary)),
-          Expanded(
-            child: Slider(
-              value: s.speed,
-              activeColor: AppTheme.blue,
-              onChanged: (v) => s.setSpeed(v),
-            ),
-          ),
-          Text('Fast', style: inter(fontSize: 12.5, color: AppTheme.textSecondary)),
-        ],
-      ),
     );
   }
 

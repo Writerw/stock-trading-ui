@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../widgets/kite_app_bar.dart';
 import '../widgets/kite_tabs.dart';
 import '../widgets/editors.dart';
+import '../widgets/instrument_detail.dart';
 
 /// Portfolio = Holdings + Positions, driven by the live AppState store.
 /// Long-press the title to add a new entry; tap a row to edit it.
@@ -198,6 +199,8 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     final c = h.up ? AppTheme.green : AppTheme.red;
     final dayC = h.dayPct >= 0 ? AppTheme.green : AppTheme.red;
     return InkWell(
+      onTap: () => showInstrumentDetail(context,
+          symbol: h.symbol, exchange: 'NSE', product: 'CNC', qty: h.qty, avg: h.avg, ltp: () => h.ltp),
       onLongPress: () => showHoldingEditor(context, existing: h, index: i),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20.6, 12, 21.3, 12),
@@ -281,6 +284,8 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   Widget _positionRow(PositionItem p, int i) {
     final c = p.up ? AppTheme.green : AppTheme.red;
     return InkWell(
+      onTap: () => showInstrumentDetail(context,
+          symbol: p.symbol, exchange: p.exchange, product: p.product, qty: p.qty, avg: p.avg, ltp: () => p.ltp),
       onLongPress: () => showPositionEditor(context, existing: p, index: i),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(16.8, 12, 12.5, 12),
