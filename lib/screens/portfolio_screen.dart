@@ -6,6 +6,7 @@ import '../widgets/kite_app_bar.dart';
 import '../widgets/kite_tabs.dart';
 import '../widgets/editors.dart';
 import '../widgets/instrument_detail.dart';
+import '../widgets/brand_ring.dart';
 
 /// Portfolio = Holdings + Positions, driven by the live AppState store.
 /// Long-press the title to add a new entry; tap a row to edit it.
@@ -374,11 +375,11 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           if (!forPositions) ...[
             _toolAction(Icons.people_outline, 'Family'),
             const SizedBox(width: 14),
-            _toolAction(Icons.donut_large, 'Analytics'),
+            _toolActionRing('Analytics'),
           ] else ...[
             _toolAction(Icons.candlestick_chart_outlined, 'Analyze'),
             const SizedBox(width: 14),
-            _toolAction(Icons.donut_large, 'P&L'),
+            _toolActionRing('P&L'),
           ],
         ],
       ),
@@ -484,6 +485,17 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     return Row(
       children: [
         Icon(icon, size: 16, color: AppTheme.blue),
+        const SizedBox(width: 5),
+        Text(label,
+            style: inter(fontSize: 10.6, fontWeight: FontWeight.w500, color: AppTheme.blue)),
+      ],
+    );
+  }
+
+  Widget _toolActionRing(String label) {
+    return Row(
+      children: [
+        const BrandRing(size: 16),
         const SizedBox(width: 5),
         Text(label,
             style: inter(fontSize: 10.6, fontWeight: FontWeight.w500, color: AppTheme.blue)),

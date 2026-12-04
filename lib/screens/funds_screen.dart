@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import '../theme/kite_text.dart';
 import '../theme/app_theme.dart';
 import '../state/app_state.dart';
+import '../widgets/brand_ring.dart';
 
 // Simple back + centered title bar on the grey band.
 class _BackBar extends StatelessWidget {
@@ -142,12 +143,7 @@ class FundsScreen extends StatelessWidget {
     );
   }
 
-  Widget _ring() => Container(
-        width: 18,
-        height: 18,
-        decoration: BoxDecoration(
-            shape: BoxShape.circle, border: Border.all(color: AppTheme.blue, width: 3.5)),
-      );
+  Widget _ring() => const BrandRing(size: 18);
 
   Widget _bigBtn(String label, IconData icon, Color color, VoidCallback onTap) {
     return Material(

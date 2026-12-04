@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../state/app_state.dart';
 import '../widgets/kite_app_bar.dart';
 import '../widgets/editors.dart';
+import '../widgets/brand_ring.dart';
 import 'funds_screen.dart';
 
 class AccountScreen extends StatelessWidget {
@@ -231,16 +232,7 @@ class AccountScreen extends StatelessWidget {
     );
   }
 
-  Widget _consoleRing() {
-    return Container(
-      width: 22,
-      height: 22,
-      decoration: BoxDecoration(
-        shape: BoxShape.circle,
-        border: Border.all(color: AppTheme.blue, width: 4),
-      ),
-    );
-  }
+  Widget _consoleRing() => const BrandRing(size: 22);
 
   Widget _consoleLinks() {
     const links = ['Portfolio', 'Tradebook', 'P&L', 'Tax P&L', 'Gift stocks', 'Family', 'Downloads'];
