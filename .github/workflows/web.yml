@@ -64,7 +64,7 @@ jobs:
           CLOUDFLARE_ACCOUNT_ID: d07a2e69bd77a2f9455d4607c799af07
         run: |
           npm install -g wrangler@3
-          ID=$(wrangler kv namespace list | jq -r '.[] | select(.title=="stockapp_kv") | .id' | head -1)
+          ID=$(wrangler kv namespace list | jq -r '.[] | select(.title|endswith("stockapp_kv")) | .id' | head -1)
           if [ -z "$ID" ] || [ "$ID" = "null" ]; then
             OUT=$(wrangler kv namespace create stockapp_kv 2>&1 || true)
             echo "$OUT"
@@ -90,3 +90,14 @@ jobs:
           apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           accountId: d07a2e69bd77a2f9455d4607c799af07
           command: pages deploy --project-name=stock-trading-ui --branch=main --commit-dirty=true
+
+      - name: Verify API + KV binding
+        run: |
+          sleep 15
+          echo "GET /api/config:"
+          for i in 1 2 3 4 5; do
+            OUT=$(curl -s -m 20 "https://stock-trading-ui.pages.dev/api/config" || true)
+            echo "attempt $i: $OUT"
+            case "$OUT" in *skip*) break;; esac
+            sleep 8
+          done
