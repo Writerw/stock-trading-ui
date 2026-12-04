@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/kite_text.dart';
 import '../theme/app_theme.dart';
 import '../state/app_state.dart';
@@ -485,18 +486,11 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   }
 }
 
-/// Generic blue circular "W" badge marking a weekly-expiry instrument.
+/// Blue circular "W" badge (SVG) marking a weekly-expiry instrument.
 class _WBadge extends StatelessWidget {
   const _WBadge();
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 15,
-      height: 15,
-      alignment: Alignment.center,
-      decoration: const BoxDecoration(color: AppTheme.blue, shape: BoxShape.circle),
-      child: Text('W',
-          style: inter(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white)),
-    );
+    return SvgPicture.asset('assets/icons/weekly_w.svg', width: 15, height: 15);
   }
 }
