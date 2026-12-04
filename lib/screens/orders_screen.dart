@@ -5,6 +5,7 @@ import '../state/app_state.dart';
 import '../widgets/kite_app_bar.dart';
 import '../widgets/kite_tabs.dart';
 import '../widgets/editors.dart';
+import '../state/tour.dart';
 
 class OrdersScreen extends StatefulWidget {
   const OrdersScreen({super.key});
@@ -33,6 +34,7 @@ class _OrdersScreenState extends State<OrdersScreen> {
             return Column(
               children: [
                 GestureDetector(
+                  key: TourKeys.ordersTitle,
                   behavior: HitTestBehavior.opaque,
                   onLongPress: () {
                     if (_tab <= 1) showOrderEditor(context, executedTab: _isExecuted);

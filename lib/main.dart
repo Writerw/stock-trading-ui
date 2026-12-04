@@ -12,7 +12,8 @@ import 'screens/ipo_screen.dart';
 import 'screens/account_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/admin_screen.dart';
-import 'widgets/tips_sheet.dart';
+import 'state/tour.dart';
+import 'widgets/tour_overlay.dart';
 
 void main() {
   AppState.I; // start the live price ticker
@@ -136,9 +137,15 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    // Show the quick-tips sheet on first launch.
-    WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) maybeShowTips(context);
+    TourController.I.switchTab = (t) {
+      if (mounted) setState(() => _currentIndex = t);
+    };
+    // Start the guided tour on first launch.
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      if (!mounted) return;
+      if (!await TourController.seen()) {
+        TourController.I.start(buildTourSteps());
+      }
     });
   }
 
@@ -180,6 +187,20 @@ class _HomeScreenState extends State<HomeScreen> {
 
   @override
   Widget build(BuildContext context) {
+    return AnimatedBuilder(
+      animation: TourController.I,
+      builder: (context, _) {
+        return Stack(
+          children: [
+            _shell(),
+            if (TourController.I.active) const Positioned.fill(child: TourOverlay()),
+          ],
+        );
+      },
+    );
+  }
+
+  Widget _shell() {
     return Scaffold(
       body: _screens[_currentIndex],
       bottomNavigationBar: Container(

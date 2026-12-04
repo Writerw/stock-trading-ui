@@ -7,6 +7,7 @@ import '../widgets/kite_tabs.dart';
 import '../widgets/editors.dart';
 import '../widgets/instrument_detail.dart';
 import '../widgets/brand_ring.dart';
+import '../state/tour.dart';
 
 /// Portfolio = Holdings + Positions, driven by the live AppState store.
 /// Long-press the title to add a new entry; tap a row to edit it.
@@ -33,6 +34,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
             return Column(
               children: [
                 GestureDetector(
+                  key: TourKeys.portfolioTitle,
                   behavior: HitTestBehavior.opaque,
                   onLongPress: () {
                     if (_tab == 0) {
@@ -89,7 +91,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
               physics: const AlwaysScrollableScrollPhysics(),
               padding: EdgeInsets.zero,
               children: [
-                Padding(padding: const EdgeInsets.fromLTRB(12, 6, 12, 8), child: card),
+                Padding(key: TourKeys.portfolioCard, padding: const EdgeInsets.fromLTRB(12, 6, 12, 8), child: card),
                 ConstrainedBox(
                   constraints: BoxConstraints(minHeight: constraints.maxHeight),
                   child: Container(
@@ -237,6 +239,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     final c = h.up ? AppTheme.green : AppTheme.red;
     final dayC = h.dayPct >= 0 ? AppTheme.green : AppTheme.red;
     return InkWell(
+      key: i == 0 ? TourKeys.portfolioRow : null,
       onTap: () => showInstrumentDetail(context,
           symbol: h.symbol, exchange: 'NSE', product: 'CNC', qty: h.qty, avg: h.avg, ltp: () => h.ltp),
       onLongPress: () => showHoldingEditor(context, existing: h, index: i),

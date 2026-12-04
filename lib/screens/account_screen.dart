@@ -6,7 +6,7 @@ import '../state/app_state.dart';
 import '../widgets/kite_app_bar.dart';
 import '../widgets/editors.dart';
 import '../widgets/brand_ring.dart';
-import '../widgets/tips_sheet.dart';
+import '../state/tour.dart';
 import '../version.dart';
 import 'funds_screen.dart';
 
@@ -37,6 +37,7 @@ class AccountScreen extends StatelessWidget {
               children: [
                 // Long-press the top "Account" title to edit demo details + app branding
                 GestureDetector(
+                  key: TourKeys.accountTitle,
                   onLongPress: () => showAccountEditor(context),
                   behavior: HitTestBehavior.opaque,
                   child: const KiteAppBar(title: 'Account'),
@@ -76,9 +77,12 @@ class AccountScreen extends StatelessWidget {
                             style: inter(fontSize: 14.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
                       ),
                       const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
-                      _row('Funds', Icons.currency_rupee,
-                          onTap: () => Navigator.push(context,
-                              MaterialPageRoute(builder: (_) => const FundsScreen()))),
+                      KeyedSubtree(
+                        key: TourKeys.fundsRow,
+                        child: _row('Funds', Icons.currency_rupee,
+                            onTap: () => Navigator.push(context,
+                                MaterialPageRoute(builder: (_) => const FundsScreen()))),
+                      ),
                       _row('Mandates', Icons.event_repeat),
                       _row('App Code', Icons.lock_open_outlined),
                       _row('Profile', Icons.person_outline, onTap: () => showAccountEditor(context)),
@@ -94,7 +98,8 @@ class AccountScreen extends StatelessWidget {
                       const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
                       _sectionHeader('Support'),
                       const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
-                      _row('How to use', Icons.lightbulb_outline, onTap: () => showTips(context)),
+                      _row('How to use', Icons.lightbulb_outline,
+                          onTap: () => TourController.I.start(buildTourSteps())),
                       _row('Support portal', Icons.support),
                       _row('User manual', Icons.help_outline),
                       _row('Contact', Icons.call),
