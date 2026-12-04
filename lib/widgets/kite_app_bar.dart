@@ -10,7 +10,8 @@ import '../theme/app_theme.dart';
 /// on a normal scale-1.0 device.
 class KiteAppBar extends StatelessWidget {
   final String title;
-  const KiteAppBar({super.key, required this.title});
+  final Key? titleKey; // lets the tour spotlight just the title text
+  const KiteAppBar({super.key, required this.title, this.titleKey});
 
   @override
   Widget build(BuildContext context) {
@@ -22,6 +23,7 @@ class KiteAppBar extends StatelessWidget {
         children: [
           Text(
             title,
+            key: titleKey,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             style: inter(

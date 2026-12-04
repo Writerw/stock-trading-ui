@@ -5,6 +5,7 @@ import '../theme/app_theme.dart';
 import '../widgets/kite_app_bar.dart';
 import '../widgets/kite_tabs.dart';
 import '../widgets/stock_tile.dart';
+import '../state/tour.dart';
 
 class WatchlistScreen extends StatefulWidget {
   const WatchlistScreen({super.key});
@@ -38,7 +39,7 @@ class _WatchlistScreenState extends State<WatchlistScreen> {
               underlineWidth: 35,
               trailing: _layersButton(),
             ),
-            _searchBand(),
+            KeyedSubtree(key: TourKeys.watchSearch, child: _searchBand()),
             // White content panel holding the "+ New group" row and the box
             Expanded(
               child: Container(

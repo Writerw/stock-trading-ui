@@ -97,14 +97,20 @@ List<TourStep> buildTourSteps() {
     const TourStep(
       isWelcome: true,
       title: 'Welcome to the demo 👋',
-      body: 'Take a quick 60-second tour to learn how to add positions and get around the app.',
+      body: 'A quick guided tour. At each step the highlighted spot is live — do the real action (long-press / tap) and the tour moves on, or use Next.',
+    ),
+    TourStep(
+      tab: 0,
+      target: TourKeys.watchSearch,
+      title: 'Your watchlist',
+      body: 'Search and add instruments to track here. Tap any stock to see details.',
     ),
     TourStep(
       tab: 2,
       target: TourKeys.portfolioTitle,
-      title: 'Add a position',
-      body: 'Long-press the screen title to add a new position or holding.',
-      hint: 'Long-press here',
+      title: '1. Add a position',
+      body: 'Long-press the "Portfolio" title to open the Add form. Try it now.',
+      hint: 'Long-press the title',
       onInteract: (c) async {
         showHoldingEditor(c);
       },
@@ -112,9 +118,9 @@ List<TourStep> buildTourSteps() {
     TourStep(
       tab: 2,
       target: TourKeys.portfolioRow,
-      title: 'Open details',
-      body: 'Tap any row to see its full detail page — depth, day range and P&L.',
-      hint: 'Tap here',
+      title: '2. Open details',
+      body: 'Tap a row to open its detail page — market depth, day range and live P&L.',
+      hint: 'Tap the row',
       onInteract: (c) async {
         final h = firstHolding();
         if (h != null) {
@@ -126,9 +132,9 @@ List<TourStep> buildTourSteps() {
     TourStep(
       tab: 2,
       target: TourKeys.portfolioRow,
-      title: 'Edit or delete',
-      body: 'Long-press a row to edit its values or delete it.',
-      hint: 'Long-press here',
+      title: '3. Edit everything',
+      body: 'Long-press a row to edit it: quantity, avg price, LTP min/max, product (NRML/MIS/CNC) and the 1–10 price-change speed — or delete it.',
+      hint: 'Long-press the row',
       onInteract: (c) async {
         final h = firstHolding();
         if (h != null) showHoldingEditor(c, existing: h, index: 0);
@@ -137,31 +143,45 @@ List<TourStep> buildTourSteps() {
     TourStep(
       tab: 2,
       target: TourKeys.portfolioCard,
-      title: 'Refresh prices',
-      body: 'Pull the list down from the top to refresh live prices anytime.',
+      title: '4. Refresh prices',
+      body: 'Pull the list down from the top to refresh. Each stock moves on its own within the min/max you set.',
     ),
     TourStep(
       tab: 1,
       target: TourKeys.ordersTitle,
-      title: 'Orders',
-      body: 'Long-press the title to add an order; long-press any order to edit it. Open & Executed are separate tabs.',
+      title: '5. Add an order',
+      body: 'Long-press the "Orders" title to add an order — side, product, order type, price and trigger.',
+      hint: 'Long-press the title',
+      onInteract: (c) async {
+        showOrderEditor(c, executedTab: false);
+      },
+    ),
+    TourStep(
+      tab: 1,
+      target: TourKeys.ordersTitle,
+      title: '6. Open vs Executed',
+      body: 'Orders has Open and Executed tabs. Long-press any order row to edit or delete it.',
     ),
     TourStep(
       tab: 4,
       target: TourKeys.accountTitle,
-      title: 'Your profile',
-      body: "Long-press the \"Account\" title to edit your name, email and photo.",
+      title: '7. Your profile',
+      body: 'Long-press the "Account" title to edit your name, email and profile photo.',
+      hint: 'Long-press the title',
+      onInteract: (c) async {
+        showAccountEditor(c);
+      },
     ),
     TourStep(
       tab: 4,
       target: TourKeys.fundsRow,
-      title: 'Add funds',
-      body: 'Open Funds to add money to your balance and see your margin breakdown.',
+      title: '8. Add funds',
+      body: 'Open Funds to add money to your balance and see the full margin breakdown.',
     ),
     const TourStep(
       isFinish: true,
       title: "You're all set! ✅",
-      body: 'You can replay this tour anytime from Account → How to use.',
+      body: 'Replay this tour anytime from Account → How to use.',
     ),
   ];
 }

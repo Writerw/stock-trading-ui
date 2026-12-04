@@ -37,10 +37,9 @@ class AccountScreen extends StatelessWidget {
               children: [
                 // Long-press the top "Account" title to edit demo details + app branding
                 GestureDetector(
-                  key: TourKeys.accountTitle,
                   onLongPress: () => showAccountEditor(context),
                   behavior: HitTestBehavior.opaque,
-                  child: const KiteAppBar(title: 'Account'),
+                  child: KiteAppBar(title: 'Account', titleKey: TourKeys.accountTitle),
                 ),
                 // "Demo User" + bell (plain — edit is via long-press on "Account")
                 Container(

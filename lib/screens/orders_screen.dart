@@ -34,12 +34,11 @@ class _OrdersScreenState extends State<OrdersScreen> {
             return Column(
               children: [
                 GestureDetector(
-                  key: TourKeys.ordersTitle,
                   behavior: HitTestBehavior.opaque,
                   onLongPress: () {
                     if (_tab <= 1) showOrderEditor(context, executedTab: _isExecuted);
                   },
-                  child: const KiteAppBar(title: 'Orders'),
+                  child: KiteAppBar(title: 'Orders', titleKey: TourKeys.ordersTitle),
                 ),
                 KiteTabs(
                   tabs: [

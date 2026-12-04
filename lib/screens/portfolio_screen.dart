@@ -34,7 +34,6 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
             return Column(
               children: [
                 GestureDetector(
-                  key: TourKeys.portfolioTitle,
                   behavior: HitTestBehavior.opaque,
                   onLongPress: () {
                     if (_tab == 0) {
@@ -43,7 +42,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
                       showPositionEditor(context);
                     }
                   },
-                  child: const KiteAppBar(title: 'Portfolio'),
+                  child: KiteAppBar(title: 'Portfolio', titleKey: TourKeys.portfolioTitle),
                 ),
                 KiteTabs(
                   centered: true,
