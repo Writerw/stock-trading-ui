@@ -12,6 +12,7 @@ import 'screens/ipo_screen.dart';
 import 'screens/account_screen.dart';
 import 'screens/login_screen.dart';
 import 'screens/admin_screen.dart';
+import 'widgets/tips_sheet.dart';
 
 void main() {
   AppState.I; // start the live price ticker
@@ -131,6 +132,15 @@ class HomeScreen extends StatefulWidget {
 
 class _HomeScreenState extends State<HomeScreen> {
   late int _currentIndex = widget.initialIndex;
+
+  @override
+  void initState() {
+    super.initState();
+    // Show the quick-tips sheet on first launch.
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted) maybeShowTips(context);
+    });
+  }
 
   static const Color _inactiveColor = Color(0xFF424250); // exact grey from the Kite screenshot
   static const Color _activeColor = Color(0xFF4385F3); // Kite active nav blue

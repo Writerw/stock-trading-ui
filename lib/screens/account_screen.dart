@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../widgets/kite_app_bar.dart';
 import '../widgets/editors.dart';
 import '../widgets/brand_ring.dart';
+import '../widgets/tips_sheet.dart';
 import '../version.dart';
 import 'funds_screen.dart';
 
@@ -93,6 +94,7 @@ class AccountScreen extends StatelessWidget {
                       const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
                       _sectionHeader('Support'),
                       const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
+                      _row('How to use', Icons.lightbulb_outline, onTap: () => showTips(context)),
                       _row('Support portal', Icons.support),
                       _row('User manual', Icons.help_outline),
                       _row('Contact', Icons.call),
