@@ -2,8 +2,8 @@ import 'package:flutter/material.dart';
 import '../theme/kite_text.dart';
 import '../theme/app_theme.dart';
 
-/// Title row shared by every screen: big title + yellow "Exit demo" pill +
-/// a custom thin down-chevron, on the grey top band.
+/// Title row shared by every screen: big title + a custom thin down-chevron,
+/// on the grey top band.
 ///
 /// Sizes are the measured Kite values (reference device at system font scale
 /// 0.85) converted to true logical dp by ×0.85, so the app renders the same
@@ -29,32 +29,6 @@ class KiteAppBar extends StatelessWidget {
               fontWeight: FontWeight.w600,
               color: AppTheme.textPrimary,
               letterSpacing: 0.3,
-            ),
-          ),
-          const SizedBox(width: 17),
-          // Exit-demo pill
-          Container(
-            height: 30.5,
-            padding: const EdgeInsets.only(left: 13.3, right: 12.6),
-            decoration: BoxDecoration(
-              color: AppTheme.exitDemo,
-              borderRadius: BorderRadius.circular(15.25),
-            ),
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const Icon(Icons.logout, size: 16, color: AppTheme.textPrimary),
-                const SizedBox(width: 6.9),
-                Text(
-                  'Exit demo',
-                  style: inter(
-                    fontSize: 14, // F16.5 × 0.85
-                    fontWeight: FontWeight.w600,
-                    color: AppTheme.textPrimary,
-                    letterSpacing: 0.45,
-                  ),
-                ),
-              ],
             ),
           ),
           const Spacer(),

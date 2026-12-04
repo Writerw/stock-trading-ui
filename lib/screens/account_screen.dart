@@ -255,7 +255,7 @@ class AccountScreen extends StatelessWidget {
     return GestureDetector(
       onLongPress: () {
         ScaffoldMessenger.of(context).showSnackBar(
-          SnackBar(content: Text('Build $kBuildVersion'), duration: const Duration(seconds: 2)),
+          SnackBar(content: Text('Demo $kBuildVersion'), duration: const Duration(seconds: 2)),
         );
       },
       behavior: HitTestBehavior.opaque,
