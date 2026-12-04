@@ -105,7 +105,9 @@ List<TourStep> buildTourSteps() {
       title: 'Add a position',
       body: 'Long-press the screen title to add a new position or holding.',
       hint: 'Long-press here',
-      onInteract: (c) => showHoldingEditor(c),
+      onInteract: (c) async {
+        showHoldingEditor(c);
+      },
     ),
     TourStep(
       tab: 2,
@@ -132,25 +134,25 @@ List<TourStep> buildTourSteps() {
         if (h != null) showHoldingEditor(c, existing: h, index: 0);
       },
     ),
-    const TourStep(
+    TourStep(
       tab: 2,
       target: TourKeys.portfolioCard,
       title: 'Refresh prices',
       body: 'Pull the list down from the top to refresh live prices anytime.',
     ),
-    const TourStep(
+    TourStep(
       tab: 1,
       target: TourKeys.ordersTitle,
       title: 'Orders',
       body: 'Long-press the title to add an order; long-press any order to edit it. Open & Executed are separate tabs.',
     ),
-    const TourStep(
+    TourStep(
       tab: 4,
       target: TourKeys.accountTitle,
       title: 'Your profile',
       body: "Long-press the \"Account\" title to edit your name, email and photo.",
     ),
-    const TourStep(
+    TourStep(
       tab: 4,
       target: TourKeys.fundsRow,
       title: 'Add funds',
