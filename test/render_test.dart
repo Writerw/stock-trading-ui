@@ -77,6 +77,7 @@ void main() {
           key: ValueKey(name),
           initialIndex: index,
           portfolioTab: tab,
+          bypassGate: true,
         ),
       ));
       await _settle(tester);

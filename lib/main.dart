@@ -3,11 +3,14 @@ import 'package:flutter/services.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'theme/app_theme.dart';
 import 'state/app_state.dart';
+import 'state/access_service.dart';
 import 'screens/watchlist_screen.dart';
 import 'screens/orders_screen.dart';
 import 'screens/portfolio_screen.dart';
 import 'screens/ipo_screen.dart';
 import 'screens/account_screen.dart';
+import 'screens/login_screen.dart';
+import 'screens/admin_screen.dart';
 
 void main() {
   AppState.I; // start the live price ticker
@@ -16,9 +19,11 @@ void main() {
 
 class MyApp extends StatelessWidget {
   /// initialIndex / portfolioTab let the render tests open any screen directly.
+  /// bypassGate skips the access-key gate (used by render tests).
   final int initialIndex;
   final int portfolioTab;
-  const MyApp({super.key, this.initialIndex = 0, this.portfolioTab = 0});
+  final bool bypassGate;
+  const MyApp({super.key, this.initialIndex = 0, this.portfolioTab = 0, this.bypassGate = false});
 
   @override
   Widget build(BuildContext context) {
@@ -34,8 +39,74 @@ class MyApp extends StatelessWidget {
       title: 'Stock Trading App',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
-      home: HomeScreen(initialIndex: initialIndex, portfolioTab: portfolioTab),
+      home: bypassGate
+          ? HomeScreen(initialIndex: initialIndex, portfolioTab: portfolioTab)
+          : const _RootGate(),
     );
+  }
+}
+
+enum _Mode { loading, login, app, admin }
+
+/// Decides what to show on launch: admin (web ?admin=1), the app (skip ON or a
+/// valid stored key), or the access-key login screen.
+class _RootGate extends StatefulWidget {
+  const _RootGate();
+  @override
+  State<_RootGate> createState() => _RootGateState();
+}
+
+class _RootGateState extends State<_RootGate> {
+  _Mode _mode = _Mode.loading;
+
+  @override
+  void initState() {
+    super.initState();
+    _decide();
+  }
+
+  Future<void> _decide() async {
+    bool isAdmin = false;
+    try {
+      isAdmin = Uri.base.queryParameters['admin'] == '1';
+    } catch (_) {}
+    if (isAdmin) {
+      setState(() => _mode = _Mode.admin);
+      return;
+    }
+    final skip = await AccessService.fetchSkip();
+    if (!mounted) return;
+    if (skip) {
+      setState(() => _mode = _Mode.app);
+      return;
+    }
+    final saved = await AccessService.savedKey();
+    if (saved != null && saved.isNotEmpty) {
+      final ok = await AccessService.validateKey(saved);
+      if (!mounted) return;
+      if (ok) {
+        setState(() => _mode = _Mode.app);
+        return;
+      }
+    }
+    setState(() => _mode = _Mode.login);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    switch (_mode) {
+      case _Mode.loading:
+        return const Scaffold(
+          backgroundColor: Colors.white,
+          body: Center(child: CircularProgressIndicator(color: Color(0xFF2163F3))),
+        );
+      case _Mode.admin:
+        return const AdminScreen();
+      case _Mode.login:
+        return LoginScreen(onSuccess: () => setState(() => _mode = _Mode.app));
+      case _Mode.app:
+        return const HomeScreen();
+    }
   }
 }
 
