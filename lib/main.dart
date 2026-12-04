@@ -39,6 +39,15 @@ class MyApp extends StatelessWidget {
       title: 'Stock Trading App',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
+      // Fixed text scale so the app ignores the device's font-size setting:
+      // web stays 1.0 (already perfect); mobile is 15% larger.
+      builder: (context, child) {
+        final scale = kIsWeb ? 1.0 : 1.15;
+        return MediaQuery(
+          data: MediaQuery.of(context).copyWith(textScaler: TextScaler.linear(scale)),
+          child: child ?? const SizedBox.shrink(),
+        );
+      },
       home: bypassGate
           ? HomeScreen(initialIndex: initialIndex, portfolioTab: portfolioTab)
           : const _RootGate(),

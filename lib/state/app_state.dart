@@ -273,7 +273,8 @@ class AppState extends ChangeNotifier {
     final lo = (6000 + (300 - 6000) * t).round(); // 6s slow -> 0.3s fast
     final hi = (14000 + (1200 - 14000) * t).round(); // 14s slow -> 1.2s fast
     final span = (hi - lo).clamp(1, 1 << 30);
-    return Duration(milliseconds: lo + _rng.nextInt(span));
+    // ÷1.5 => ~50% faster updates across the board
+    return Duration(milliseconds: ((lo + _rng.nextInt(span)) / 1.5).round());
   }
 
   double _randIn(double a, double b) {
