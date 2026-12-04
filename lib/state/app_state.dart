@@ -146,6 +146,10 @@ class AppState extends ChangeNotifier {
   String accountEmail = 'demo@zerodha.com';
   Uint8List? accountImage; // profile picture from gallery
 
+  // ── App branding (in-app only; Android launcher icon is build-time) ──
+  String appName = 'Stock App';
+  Uint8List? appIcon;
+
   final List<HoldingItem> holdings = [];
   final List<PositionItem> positions = [];
   final List<OrderEntry> openOrders = [];
@@ -178,6 +182,12 @@ class AppState extends ChangeNotifier {
     accountName = name;
     accountEmail = email;
     if (image != null) accountImage = image;
+    notifyListeners();
+  }
+
+  void setApp(String name, Uint8List? icon) {
+    if (name.trim().isNotEmpty) appName = name.trim();
+    if (icon != null) appIcon = icon;
     notifyListeners();
   }
 

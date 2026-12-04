@@ -51,31 +51,54 @@ class _OrdersScreenState extends State<OrdersScreen> {
                   onSelect: (i) => setState(() => _tab = i),
                 ),
                 Expanded(
-                  child: Container(
-                    decoration: const BoxDecoration(
-                      color: AppTheme.surface,
-                      borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-                    ),
-                    clipBehavior: Clip.antiAlias,
-                    child: Column(
-                      children: [
-                        _toolbar(),
-                        const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
-                        Expanded(
-                          child: _tab > 1
-                              ? _empty('Nothing here yet.')
-                              : list.isEmpty
-                                  ? _empty('No orders.\nLong-press the title to add one.')
-                                  : ListView.separated(
-                                      padding: EdgeInsets.zero,
-                                      itemCount: list.length,
-                                      separatorBuilder: (_, __) => const Divider(
-                                          height: 0.6, thickness: 0.5, color: AppTheme.divider),
-                                      itemBuilder: (context, i) => _orderRow(list[i], i),
-                                    ),
-                        ),
-                      ],
-                    ),
+                  child: RefreshIndicator(
+                    color: AppTheme.blue,
+                    backgroundColor: Colors.white,
+                    displacement: 34,
+                    onRefresh: () async {
+                      AppState.I.refreshNow();
+                      await Future<void>.delayed(const Duration(milliseconds: 700));
+                    },
+                    child: LayoutBuilder(builder: (ctx, constraints) {
+                      return ListView(
+                        physics: const AlwaysScrollableScrollPhysics(),
+                        padding: EdgeInsets.zero,
+                        children: [
+                          ConstrainedBox(
+                            constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                            child: Container(
+                              decoration: const BoxDecoration(
+                                color: AppTheme.surface,
+                                borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+                              ),
+                              clipBehavior: Clip.antiAlias,
+                              child: Column(
+                                children: [
+                                  _toolbar(),
+                                  const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
+                                  if (_tab > 1)
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(24, 70, 24, 24),
+                                      child: _empty('Nothing here yet.'),
+                                    )
+                                  else if (list.isEmpty)
+                                    Padding(
+                                      padding: const EdgeInsets.fromLTRB(24, 70, 24, 24),
+                                      child: _empty('No orders.\nLong-press the title to add one.'),
+                                    )
+                                  else
+                                    for (int i = 0; i < list.length; i++) ...[
+                                      if (i > 0)
+                                        const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
+                                      _orderRow(list[i], i),
+                                    ],
+                                ],
+                              ),
+                            ),
+                          ),
+                        ],
+                      );
+                    }),
                   ),
                 ),
               ],

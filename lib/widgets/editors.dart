@@ -246,31 +246,36 @@ class _AccountSheet extends StatefulWidget {
 class _AccountSheetState extends State<_AccountSheet> {
   late final _name = TextEditingController(text: AppState.I.accountName);
   late final _email = TextEditingController(text: AppState.I.accountEmail);
+  late final _appName = TextEditingController(text: AppState.I.appName);
   Uint8List? _image = AppState.I.accountImage;
+  Uint8List? _appIcon = AppState.I.appIcon;
 
   @override
   void dispose() {
     _name.dispose();
     _email.dispose();
+    _appName.dispose();
     super.dispose();
   }
 
-  Future<void> _pick() async {
+  Future<Uint8List?> _pickImage() async {
     try {
-      final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 85);
-      if (x != null) {
-        final bytes = await x.readAsBytes();
-        setState(() => _image = bytes);
-      }
-    } catch (_) {/* picker cancelled or unavailable */}
+      final x = await ImagePicker().pickImage(source: ImageSource.gallery, imageQuality: 90);
+      if (x != null) return x.readAsBytes();
+    } catch (_) {/* cancelled or unavailable */}
+    return null;
   }
 
   @override
   Widget build(BuildContext context) {
-    return _sheetShell('Edit profile', [
+    return _sheetShell('Edit profile & app', [
+      // profile photo
       Center(
         child: GestureDetector(
-          onTap: _pick,
+          onTap: () async {
+            final b = await _pickImage();
+            if (b != null) setState(() => _image = b);
+          },
           child: Column(
             children: [
               Container(
@@ -293,6 +298,50 @@ class _AccountSheetState extends State<_AccountSheet> {
       _Field(label: 'Name', controller: _name, hint: 'Your name', keyboard: TextInputType.name),
       const SizedBox(height: 14),
       _Field(label: 'Email', controller: _email, hint: 'you@example.com', keyboard: TextInputType.emailAddress),
+      const SizedBox(height: 20),
+      const Divider(height: 1, color: Color(0xFFE3E6EC)),
+      const SizedBox(height: 16),
+      Text('App branding',
+          style: inter(fontSize: 14, fontWeight: FontWeight.w700, color: const Color(0xFF1A1A2E))),
+      const SizedBox(height: 12),
+      Row(
+        children: [
+          GestureDetector(
+            onTap: () async {
+              final b = await _pickImage();
+              if (b != null) setState(() => _appIcon = b);
+            },
+            child: Container(
+              width: 60,
+              height: 60,
+              decoration: BoxDecoration(
+                color: const Color(0xFFF0F0F2),
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: const Color(0xFFE3E6EC)),
+              ),
+              clipBehavior: Clip.antiAlias,
+              child: _appIcon != null
+                  ? Image.memory(_appIcon!, fit: BoxFit.cover)
+                  : const Icon(Icons.add_a_photo_outlined, size: 24, color: AppTheme.textSecondary),
+            ),
+          ),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('App icon',
+                    style: inter(fontSize: 13, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                const SizedBox(height: 3),
+                Text('Tap to upload · PNG or JPG · square · 512×512 recommended',
+                    style: inter(fontSize: 11.5, color: AppTheme.textSecondary)),
+              ],
+            ),
+          ),
+        ],
+      ),
+      const SizedBox(height: 14),
+      _Field(label: 'App name', controller: _appName, hint: 'Stock App'),
       const SizedBox(height: 22),
       _submitBtn('Save', () {
         AppState.I.setAccount(
@@ -300,6 +349,7 @@ class _AccountSheetState extends State<_AccountSheet> {
           _email.text.trim().isEmpty ? AppState.I.accountEmail : _email.text.trim(),
           image: _image,
         );
+        AppState.I.setApp(_appName.text, _appIcon);
         Navigator.pop(context);
       }),
     ]);

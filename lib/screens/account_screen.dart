@@ -33,21 +33,16 @@ class AccountScreen extends StatelessWidget {
             return Column(
               children: [
                 const KiteAppBar(title: 'Account'),
-                // "Demo User" + bell — tap or long-press to edit profile
-                GestureDetector(
-                  onTap: () => showAccountEditor(context),
-                  onLongPress: () => showAccountEditor(context),
-                  behavior: HitTestBehavior.opaque,
-                  child: Container(
-                    color: AppTheme.topSection,
-                    padding: const EdgeInsets.fromLTRB(16.5, 2, 18, 12),
-                    child: Row(
-                      children: [
-                        Text(s.accountName, style: inter(fontSize: 17.4, color: _nameGrey)),
-                        const Spacer(),
-                        const Icon(Icons.notifications_none, size: 26, color: AppTheme.textPrimary),
-                      ],
-                    ),
+                // "Demo User" + bell (plain — edit is via long-press on "Account")
+                Container(
+                  color: AppTheme.topSection,
+                  padding: const EdgeInsets.fromLTRB(16.5, 2, 18, 12),
+                  child: Row(
+                    children: [
+                      Text(s.accountName, style: inter(fontSize: 17.4, color: _nameGrey)),
+                      const Spacer(),
+                      const Icon(Icons.notifications_none, size: 26, color: AppTheme.textPrimary),
+                    ],
                   ),
                 ),
                 Expanded(
@@ -67,10 +62,14 @@ class AccountScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 22),
-                      Padding(
-                        padding: const EdgeInsets.fromLTRB(20.5, 6, 20.5, 12),
-                        child: Text('Account',
-                            style: inter(fontSize: 14.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                      GestureDetector(
+                        onLongPress: () => showAccountEditor(context),
+                        behavior: HitTestBehavior.opaque,
+                        child: Padding(
+                          padding: const EdgeInsets.fromLTRB(20.5, 6, 20.5, 12),
+                          child: Text('Account',
+                              style: inter(fontSize: 14.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                        ),
                       ),
                       const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
                       _row('Funds', Icons.currency_rupee,
@@ -257,13 +256,38 @@ class AccountScreen extends StatelessWidget {
   }
 
   Widget _footer() {
+    final s = AppState.I;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20.5, 20, 20.5, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('Kite v3 b253', style: inter(fontSize: 11.9, color: _emailGrey)),
-          const SizedBox(height: 26),
+          // live app branding (name + icon set in the edit popup)
+          Row(
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                    color: AppTheme.chipBlueBg, borderRadius: BorderRadius.circular(10)),
+                clipBehavior: Clip.antiAlias,
+                child: s.appIcon != null
+                    ? Image.memory(s.appIcon!, fit: BoxFit.cover, width: 42, height: 42)
+                    : const Icon(Icons.show_chart, color: AppTheme.blue, size: 24),
+              ),
+              const SizedBox(width: 12),
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(s.appName,
+                      style: inter(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
+                  const SizedBox(height: 2),
+                  Text('Kite v3 b253', style: inter(fontSize: 11.9, color: _emailGrey)),
+                ],
+              ),
+            ],
+          ),
+          const SizedBox(height: 24),
           Center(
             child: Row(
               mainAxisSize: MainAxisSize.min,
