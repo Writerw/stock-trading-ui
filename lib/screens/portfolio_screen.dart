@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/kite_text.dart';
 import '../theme/app_theme.dart';
 import '../state/app_state.dart';
@@ -62,21 +61,68 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     );
   }
 
-  Widget _panel({required Widget card, required Widget body}) {
+  // Card + toolbar + rows all scroll together inside ONE RefreshIndicator, so
+  // the pull-to-refresh indicator comes from the very top (over the card),
+  // not from inside the list. Footer (Day's P&L) stays pinned below.
+  Widget _scrollPanel({
+    required Widget card,
+    required Widget toolbar,
+    required int count,
+    required Widget Function(int) rowBuilder,
+    required String emptyMsg,
+    Widget? footer,
+  }) {
     return Column(
       children: [
-        Padding(padding: const EdgeInsets.fromLTRB(12, 6, 12, 8), child: card),
         Expanded(
-          child: Container(
-            width: double.infinity,
-            decoration: const BoxDecoration(
-              color: AppTheme.surface,
-              borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
-            ),
-            clipBehavior: Clip.antiAlias,
-            child: body,
+          child: RefreshIndicator(
+            color: AppTheme.blue,
+            backgroundColor: Colors.white,
+            displacement: 34,
+            onRefresh: () async {
+              AppState.I.refreshNow();
+              await Future<void>.delayed(const Duration(milliseconds: 700));
+            },
+            child: LayoutBuilder(builder: (ctx, constraints) {
+              return ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: EdgeInsets.zero,
+              children: [
+                Padding(padding: const EdgeInsets.fromLTRB(12, 6, 12, 8), child: card),
+                ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: constraints.maxHeight),
+                  child: Container(
+                    width: double.infinity,
+                    decoration: const BoxDecoration(
+                      color: AppTheme.surface,
+                      borderRadius: BorderRadius.vertical(top: Radius.circular(12)),
+                    ),
+                    clipBehavior: Clip.antiAlias,
+                    child: Column(
+                      children: [
+                        toolbar,
+                        const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
+                        if (count == 0)
+                          Padding(
+                            padding: const EdgeInsets.fromLTRB(24, 70, 24, 24),
+                            child: _empty(emptyMsg),
+                          )
+                        else
+                          for (int i = 0; i < count; i++) ...[
+                            if (i > 0)
+                              const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
+                            rowBuilder(i),
+                          ],
+                      ],
+                    ),
+                  ),
+                ),
+              ],
+              );
+            }),
           ),
         ),
+        if (footer != null) footer,
       ],
     );
   }
@@ -108,7 +154,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     final pnlC = pnl >= 0 ? AppTheme.green : AppTheme.red;
     final day = s.holdingsDayPnl;
     final dayC = day >= 0 ? AppTheme.green : AppTheme.red;
-    return _panel(
+    return _scrollPanel(
       card: _cardShell(
         Column(
           children: [
@@ -158,39 +204,30 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           ],
         ),
       ),
-      body: Column(
-        children: [
-          _toolbar(forPositions: false),
-          const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
-          Expanded(
-            child: _pullWrap(
-              empty: s.holdings.isEmpty,
-              emptyMsg: 'No holdings yet.\nLong-press the title to add one.',
-              child: ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                itemCount: s.holdings.length,
-                separatorBuilder: (_, __) => const Divider(
-                    height: 0.6, thickness: 0.5, color: AppTheme.divider),
-                itemBuilder: (context, i) => _holdingRow(s.holdings[i], i),
+      toolbar: _toolbar(forPositions: false),
+      count: s.holdings.length,
+      rowBuilder: (i) => _holdingRow(s.holdings[i], i),
+      emptyMsg: 'No holdings yet.\nLong-press the title to add one.',
+      footer: Container(
+        color: AppTheme.surface,
+        child: Column(
+          children: [
+            const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(20.6, 12, 21.3, 12),
+              child: Row(
+                children: [
+                  Text("Day's P&L", style: inter(fontSize: 12.75, color: AppTheme.textPrimary)),
+                  const Spacer(),
+                  Text(signed(day), style: inter(fontSize: 12.3, color: dayC)),
+                  const SizedBox(width: 12),
+                  Text('${signed(s.holdingsDayPct)} %',
+                      style: inter(fontSize: 11.5, color: dayC)),
+                ],
               ),
             ),
-          ),
-          const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20.6, 12, 21.3, 12),
-            child: Row(
-              children: [
-                Text("Day's P&L", style: inter(fontSize: 12.75, color: AppTheme.textPrimary)),
-                const Spacer(),
-                Text(signed(day), style: inter(fontSize: 12.3, color: dayC)),
-                const SizedBox(width: 12),
-                Text('${signed(s.holdingsDayPct)} %',
-                    style: inter(fontSize: 11.5, color: dayC)),
-              ],
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -247,7 +284,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     final s = AppState.I;
     final tot = s.positionsTotalPnl;
     final c = tot >= 0 ? AppTheme.green : AppTheme.red;
-    return _panel(
+    return _scrollPanel(
       card: _cardShell(
         Column(
           children: [
@@ -258,26 +295,10 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
         ),
         padding: const EdgeInsets.fromLTRB(21, 14, 21, 14),
       ),
-      body: Column(
-        children: [
-          _toolbar(forPositions: true),
-          const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
-          Expanded(
-            child: _pullWrap(
-              empty: s.positions.isEmpty,
-              emptyMsg: 'No positions yet.\nLong-press the title to add one.',
-              child: ListView.separated(
-                physics: const AlwaysScrollableScrollPhysics(),
-                padding: EdgeInsets.zero,
-                itemCount: s.positions.length,
-                separatorBuilder: (_, __) => const Divider(
-                    height: 0.6, thickness: 0.5, color: AppTheme.divider),
-                itemBuilder: (context, i) => _positionRow(s.positions[i], i),
-              ),
-            ),
-          ),
-        ],
-      ),
+      toolbar: _toolbar(forPositions: true),
+      count: s.positions.length,
+      rowBuilder: (i) => _positionRow(s.positions[i], i),
+      emptyMsg: 'No positions yet.\nLong-press the title to add one.',
     );
   }
 
@@ -361,26 +382,6 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           ],
         ],
       ),
-    );
-  }
-
-  // Pull-to-refresh: the blue circular indicator animates down from the top
-  // and re-rolls every price; it is not a static button.
-  Widget _pullWrap({required bool empty, required String emptyMsg, required Widget child}) {
-    return RefreshIndicator(
-      color: AppTheme.blue,
-      backgroundColor: Colors.white,
-      displacement: 72,
-      onRefresh: () async {
-        AppState.I.refreshNow();
-        await Future<void>.delayed(const Duration(milliseconds: 700));
-      },
-      child: empty
-          ? ListView(
-              physics: const AlwaysScrollableScrollPhysics(),
-              children: [const SizedBox(height: 120), _empty(emptyMsg)],
-            )
-          : child,
     );
   }
 
@@ -491,11 +492,19 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
   }
 }
 
-/// Blue circular "W" badge (SVG) marking a weekly-expiry instrument.
+/// Blue circular "W" badge marking a weekly-expiry instrument.
+/// Same style as the editor's Weekly toggle so they match after saving.
 class _WBadge extends StatelessWidget {
   const _WBadge();
   @override
   Widget build(BuildContext context) {
-    return SvgPicture.asset('assets/icons/weekly_w.svg', width: 15, height: 15);
+    return Container(
+      width: 15,
+      height: 15,
+      alignment: Alignment.center,
+      decoration: const BoxDecoration(color: AppTheme.blue, shape: BoxShape.circle),
+      child: Text('W',
+          style: inter(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white)),
+    );
   }
 }
