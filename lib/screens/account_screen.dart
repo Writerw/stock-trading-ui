@@ -6,6 +6,7 @@ import '../state/app_state.dart';
 import '../widgets/kite_app_bar.dart';
 import '../widgets/editors.dart';
 import '../widgets/brand_ring.dart';
+import '../version.dart';
 import 'funds_screen.dart';
 
 class AccountScreen extends StatelessWidget {
@@ -103,7 +104,7 @@ class AccountScreen extends StatelessWidget {
                       _row('Invite friends', Icons.person_add_alt_outlined),
                       _row('Licenses', Icons.description_outlined),
 
-                      _footer(),
+                      _footer(context),
                     ],
                   ),
                 ),
@@ -249,8 +250,16 @@ class AccountScreen extends StatelessWidget {
   }
 
   // Fixed footer — locked to the Kite v3 b253 + ZERODHA look. Do not change.
-  Widget _footer() {
-    return Padding(
+  // Long-press reveals the build version (removed from the Exit demo pill).
+  Widget _footer(BuildContext context) {
+    return GestureDetector(
+      onLongPress: () {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Build $kBuildVersion'), duration: const Duration(seconds: 2)),
+        );
+      },
+      behavior: HitTestBehavior.opaque,
+      child: Padding(
       padding: const EdgeInsets.fromLTRB(20.5, 20, 20.5, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -269,6 +278,7 @@ class AccountScreen extends StatelessWidget {
             ),
           ),
         ],
+      ),
       ),
     );
   }

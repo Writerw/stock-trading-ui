@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import '../theme/kite_text.dart';
 import '../theme/app_theme.dart';
-import '../version.dart';
 
 /// Title row shared by every screen: big title + yellow "Exit demo" pill +
 /// a custom thin down-chevron, on the grey top band.
@@ -47,7 +46,7 @@ class KiteAppBar extends StatelessWidget {
                 const Icon(Icons.logout, size: 16, color: AppTheme.textPrimary),
                 const SizedBox(width: 6.9),
                 Text(
-                  'Exit demo $kBuildVersion',
+                  'Exit demo',
                   style: inter(
                     fontSize: 14, // F16.5 × 0.85
                     fontWeight: FontWeight.w600,
