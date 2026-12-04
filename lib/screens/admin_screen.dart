@@ -334,7 +334,6 @@ class _AdminPanelState extends State<_AdminPanel> {
   }
 
   Widget _keyTile(Map<String, dynamic> k) {
-    final id = k['id'].toString();
     final key = k['key']?.toString() ?? '';
     final name = (k['name']?.toString() ?? '').trim();
     final note = (k['note']?.toString() ?? '').trim();
@@ -397,12 +396,12 @@ class _AdminPanelState extends State<_AdminPanel> {
                 activeColor: _blue,
                 onChanged: (v) async {
                   setState(() => k['active'] = v);
-                  await AccessService.setKeyActive(id, v);
+                  await AccessService.setKeyActive(key, v);
                 },
               ),
               GestureDetector(
                 onTap: () async {
-                  await AccessService.deleteKey(id);
+                  await AccessService.deleteKey(key);
                   await _load();
                 },
                 child: const Icon(Icons.delete_outline, size: 20, color: AppTheme.red),
