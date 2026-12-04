@@ -32,7 +32,12 @@ class AccountScreen extends StatelessWidget {
             final s = AppState.I;
             return Column(
               children: [
-                const KiteAppBar(title: 'Account'),
+                // Long-press the top "Account" title to edit demo details + app branding
+                GestureDetector(
+                  onLongPress: () => showAccountEditor(context),
+                  behavior: HitTestBehavior.opaque,
+                  child: const KiteAppBar(title: 'Account'),
+                ),
                 // "Demo User" + bell (plain — edit is via long-press on "Account")
                 Container(
                   color: AppTheme.topSection,
@@ -62,14 +67,10 @@ class AccountScreen extends StatelessWidget {
                         ],
                       ),
                       const SizedBox(height: 22),
-                      GestureDetector(
-                        onLongPress: () => showAccountEditor(context),
-                        behavior: HitTestBehavior.opaque,
-                        child: Padding(
-                          padding: const EdgeInsets.fromLTRB(20.5, 6, 20.5, 12),
-                          child: Text('Account',
-                              style: inter(fontSize: 14.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
-                        ),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(20.5, 6, 20.5, 12),
+                        child: Text('Account',
+                            style: inter(fontSize: 14.5, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
                       ),
                       const Divider(height: 0.6, thickness: 0.5, color: AppTheme.divider),
                       _row('Funds', Icons.currency_rupee,
