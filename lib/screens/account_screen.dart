@@ -256,39 +256,15 @@ class AccountScreen extends StatelessWidget {
     );
   }
 
+  // Fixed footer — locked to the Kite v3 b253 + ZERODHA look. Do not change.
   Widget _footer() {
-    final s = AppState.I;
     return Padding(
       padding: const EdgeInsets.fromLTRB(20.5, 20, 20.5, 24),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // live app branding (name + icon set in the edit popup)
-          Row(
-            children: [
-              Container(
-                width: 42,
-                height: 42,
-                decoration: BoxDecoration(
-                    color: AppTheme.chipBlueBg, borderRadius: BorderRadius.circular(10)),
-                clipBehavior: Clip.antiAlias,
-                child: s.appIcon != null
-                    ? Image.memory(s.appIcon!, fit: BoxFit.cover, width: 42, height: 42)
-                    : const Icon(Icons.show_chart, color: AppTheme.blue, size: 24),
-              ),
-              const SizedBox(width: 12),
-              Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Text(s.appName,
-                      style: inter(fontSize: 15, fontWeight: FontWeight.w600, color: AppTheme.textPrimary)),
-                  const SizedBox(height: 2),
-                  Text('Kite v3 b253', style: inter(fontSize: 11.9, color: _emailGrey)),
-                ],
-              ),
-            ],
-          ),
-          const SizedBox(height: 24),
+          Text('Kite v3 b253', style: inter(fontSize: 11.9, color: _emailGrey)),
+          const SizedBox(height: 26),
           Center(
             child: Row(
               mainAxisSize: MainAxisSize.min,
