@@ -13,6 +13,7 @@ class TourKeys {
   static final accountTitle = GlobalKey();
   static final fundsRow = GlobalKey();
   static final watchSearch = GlobalKey();
+  static final bottomNav = GlobalKey();
 }
 
 class TourStep {
@@ -25,6 +26,8 @@ class TourStep {
   final Future<void> Function(BuildContext)? onInteract; // runs when the user taps the spotlight
   final bool isWelcome;
   final bool isFinish;
+  final int? navIndex; // highlight a specific bottom-nav item (0..4)
+  final bool pullDemo; // show the animated pull-down hint
 
   const TourStep({
     this.tab,
@@ -36,6 +39,8 @@ class TourStep {
     this.onInteract,
     this.isWelcome = false,
     this.isFinish = false,
+    this.navIndex,
+    this.pullDemo = false,
   });
 }
 
@@ -101,9 +106,22 @@ List<TourStep> buildTourSteps() {
     ),
     TourStep(
       tab: 0,
+      target: TourKeys.bottomNav,
+      title: 'Your 5 sections',
+      body: 'These tabs switch between Watchlist, Orders, Portfolio, IPO & Bids and your Account.',
+    ),
+    TourStep(
+      tab: 0,
       target: TourKeys.watchSearch,
       title: 'Your watchlist',
       body: 'Search and add instruments to track here. Tap any stock to see details.',
+    ),
+    const TourStep(
+      tab: 2,
+      navIndex: 2,
+      title: 'Portfolio tab',
+      body: 'Your holdings & positions live here — their live P&L updates in real time.',
+      circle: true,
     ),
     TourStep(
       tab: 2,
@@ -145,6 +163,14 @@ List<TourStep> buildTourSteps() {
       target: TourKeys.portfolioCard,
       title: '4. Refresh prices',
       body: 'Pull the list down from the top to refresh. Each stock moves on its own within the min/max you set.',
+      pullDemo: true,
+    ),
+    const TourStep(
+      tab: 1,
+      navIndex: 1,
+      title: 'Orders tab',
+      body: 'All your orders — Open and Executed — live here.',
+      circle: true,
     ),
     TourStep(
       tab: 1,
@@ -161,6 +187,13 @@ List<TourStep> buildTourSteps() {
       target: TourKeys.ordersTitle,
       title: '6. Open vs Executed',
       body: 'Orders has Open and Executed tabs. Long-press any order row to edit or delete it.',
+    ),
+    const TourStep(
+      tab: 4,
+      navIndex: 4,
+      title: 'Account tab',
+      body: 'Your profile, funds, settings — and you can replay this tour from here.',
+      circle: true,
     ),
     TourStep(
       tab: 4,

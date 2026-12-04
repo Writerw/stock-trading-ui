@@ -11,11 +11,13 @@ class TourOverlay extends StatefulWidget {
   State<TourOverlay> createState() => _TourOverlayState();
 }
 
-class _TourOverlayState extends State<TourOverlay> with SingleTickerProviderStateMixin {
+class _TourOverlayState extends State<TourOverlay> with TickerProviderStateMixin {
   Rect? _rect;
   int _retries = 0;
   late final AnimationController _pulse =
       AnimationController(vsync: this, duration: const Duration(milliseconds: 1100))..repeat();
+  late final AnimationController _demo =
+      AnimationController(vsync: this, duration: const Duration(milliseconds: 1500))..repeat();
 
   @override
   void initState() {
@@ -28,6 +30,7 @@ class _TourOverlayState extends State<TourOverlay> with SingleTickerProviderStat
   void dispose() {
     TourController.I.removeListener(_onTour);
     _pulse.dispose();
+    _demo.dispose();
     super.dispose();
   }
 
@@ -40,6 +43,20 @@ class _TourOverlayState extends State<TourOverlay> with SingleTickerProviderStat
   void _updateRect() {
     if (!mounted || !TourController.I.active) return;
     final step = TourController.I.step;
+    // Highlight a specific bottom-nav item.
+    if (step.navIndex != null) {
+      final nav = TourKeys.bottomNav.currentContext?.findRenderObject() as RenderBox?;
+      if (nav == null || !nav.hasSize) {
+        _retry();
+        return;
+      }
+      final off = nav.localToGlobal(Offset.zero);
+      final w = nav.size.width / 5;
+      final itemW = w * 0.72;
+      setState(() => _rect = Rect.fromLTWH(
+          off.dx + w * step.navIndex! + (w - itemW) / 2, off.dy + 6, itemW, nav.size.height - 12));
+      return;
+    }
     if (step.target == null) {
       setState(() => _rect = null);
       return;
@@ -57,6 +74,15 @@ class _TourOverlayState extends State<TourOverlay> with SingleTickerProviderStat
     }
     final off = box.localToGlobal(Offset.zero);
     setState(() => _rect = off & box.size);
+  }
+
+  void _retry() {
+    if (_retries < 10) {
+      _retries++;
+      Future.delayed(const Duration(milliseconds: 90), _updateRect);
+    } else {
+      if (mounted) setState(() => _rect = null);
+    }
   }
 
   Future<void> _interact() async {
@@ -117,14 +143,63 @@ class _TourOverlayState extends State<TourOverlay> with SingleTickerProviderStat
               ),
             ),
           ),
+        // animated pull-down demo for the refresh step
+        if (step.pullDemo && hole != null)
+          Positioned.fromRect(
+            rect: hole,
+            child: IgnorePointer(
+              child: AnimatedBuilder(
+                animation: _demo,
+                builder: (_, __) {
+                  final t = Curves.easeInOut.transform(_demo.value);
+                  final dy = 8 + t * (hole.height * 0.45);
+                  final v = _demo.value;
+                  final op = (v < 0.72 ? 1.0 : (1 - (v - 0.72) / 0.28)).clamp(0.0, 1.0);
+                  return Stack(
+                    children: [
+                      Positioned(left: 0, right: 0, top: dy, child: Center(child: Opacity(opacity: op, child: _pullChip()))),
+                    ],
+                  );
+                },
+              ),
+            ),
+          ),
         // tooltip card
         _positionedCard(step, screen, hole),
       ],
     );
   }
 
+  Widget _pullChip() {
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Container(
+          width: 42,
+          height: 42,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: Colors.white,
+            shape: BoxShape.circle,
+            boxShadow: [BoxShadow(color: Colors.black.withOpacity(0.2), blurRadius: 8)],
+          ),
+          child: const Icon(Icons.refresh, color: _blue, size: 24),
+        ),
+        const Icon(Icons.keyboard_arrow_down, color: _blue, size: 24),
+      ],
+    );
+  }
+
   Widget _positionedCard(TourStep step, Size screen, Rect? hole) {
-    final card = _card(step);
+    final card = TweenAnimationBuilder<double>(
+      key: ValueKey(TourController.I.index),
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 300),
+      curve: Curves.easeOutCubic,
+      builder: (_, t, child) =>
+          Opacity(opacity: t, child: Transform.translate(offset: Offset(0, (1 - t) * 14), child: child)),
+      child: _card(step),
+    );
     if (hole == null) {
       return Center(child: Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: card));
     }

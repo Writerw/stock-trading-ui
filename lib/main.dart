@@ -204,6 +204,7 @@ class _HomeScreenState extends State<HomeScreen> {
     return Scaffold(
       body: _screens[_currentIndex],
       bottomNavigationBar: Container(
+        key: TourKeys.bottomNav,
         decoration: BoxDecoration(
           color: Colors.white,
           border: Border(
