@@ -19,16 +19,29 @@ void showInstrumentDetail(
   showModalBottomSheet(
     context: context,
     isScrollControlled: true,
-    backgroundColor: Colors.white,
-    shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(18))),
-    builder: (_) => _InstrumentDetail(
-      symbol: symbol,
-      exchange: exchange,
-      product: product,
-      qty: qty,
-      avg: avg,
-      ltpGet: ltp,
+    backgroundColor: Colors.transparent,
+    builder: (_) => DraggableScrollableSheet(
+      // opens at ~half like real Kite, drag/scroll up to full
+      initialChildSize: 0.58,
+      minChildSize: 0.5,
+      maxChildSize: 0.95,
+      expand: false,
+      builder: (ctx, scrollController) => Container(
+        decoration: const BoxDecoration(
+          color: Colors.white,
+          borderRadius: BorderRadius.vertical(top: Radius.circular(18)),
+        ),
+        clipBehavior: Clip.antiAlias,
+        child: _InstrumentDetail(
+          symbol: symbol,
+          exchange: exchange,
+          product: product,
+          qty: qty,
+          avg: avg,
+          ltpGet: ltp,
+          controller: scrollController,
+        ),
+      ),
     ),
   );
 }
@@ -40,6 +53,7 @@ class _InstrumentDetail extends StatefulWidget {
   final int qty;
   final double avg;
   final double Function() ltpGet;
+  final ScrollController? controller;
   const _InstrumentDetail({
     required this.symbol,
     required this.exchange,
@@ -47,6 +61,7 @@ class _InstrumentDetail extends StatefulWidget {
     required this.qty,
     required this.avg,
     required this.ltpGet,
+    this.controller,
   });
 
   @override
@@ -87,10 +102,7 @@ class _InstrumentDetailState extends State<_InstrumentDetail> {
 
   @override
   Widget build(BuildContext context) {
-    final h = MediaQuery.of(context).size.height;
-    return SizedBox(
-      height: h * 0.92,
-      child: AnimatedBuilder(
+    return AnimatedBuilder(
         animation: AppState.I,
         builder: (context, _) {
           final ltp = widget.ltpGet();
@@ -137,7 +149,9 @@ class _InstrumentDetailState extends State<_InstrumentDetail> {
               const Divider(height: 1, thickness: 0.6, color: AppTheme.divider),
               Expanded(
                 child: ListView(
+                  controller: widget.controller,
                   padding: EdgeInsets.zero,
+                  physics: const ClampingScrollPhysics(),
                   children: [
                     const SizedBox(height: 16),
                     // ADD / EXIT
@@ -232,8 +246,7 @@ class _InstrumentDetailState extends State<_InstrumentDetail> {
             ],
           );
         },
-      ),
-    );
+      );
   }
 
   Widget _chip(String t) => Container(
