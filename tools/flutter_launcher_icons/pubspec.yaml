@@ -1,0 +1,17 @@
+name: flutter_launcher_icons
+description: >-
+  Local replacement for flutter_launcher_icons used by this project. Decodes
+  the committed base64 launcher icon sources, patches the Android label to
+  "Kite", and writes the launcher mipmap resources. Invoked by CI via:
+  dart run flutter_launcher_icons
+version: 1.0.0
+publish_to: none
+
+environment:
+  sdk: '>=3.0.0 <4.0.0'
+
+dependencies:
+  image: ^4.2.0
+
+executables:
+  flutter_launcher_icons:

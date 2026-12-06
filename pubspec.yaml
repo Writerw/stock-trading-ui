@@ -18,16 +18,11 @@ dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.0
-  flutter_launcher_icons: ^0.13.1
-
-# Real Android launcher icon (baked at build time from assets/launcher/icon.png)
-flutter_launcher_icons:
-  android: true
-  ios: false
-  image_path: "assets/launcher/icon.png"
-  adaptive_icon_background: "#FFFFFF"
-  adaptive_icon_foreground: "assets/launcher/foreground.png"
-  min_sdk_android: 21
+  # Local icon tool (see tools/flutter_launcher_icons): decodes the committed
+  # base64 launcher icon sources, patches the Android label to "Kite" and
+  # writes the launcher mipmap resources. CI runs: dart run flutter_launcher_icons
+  flutter_launcher_icons:
+    path: tools/flutter_launcher_icons
 
 flutter:
   uses-material-design: true

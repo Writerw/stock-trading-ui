@@ -1,0 +1,105 @@
+import 'dart:convert';
+import 'dart:io';
+import 'package:image/image.dart' as im;
+
+// Launcher icon densities: [launcherSizePx, adaptiveForegroundCanvasPx].
+const Map<String, List<int>> _densities = {
+  'mdpi': [48, 108],
+  'hdpi': [72, 162],
+  'xhdpi': [96, 216],
+  'xxhdpi': [144, 324],
+  'xxxhdpi': [192, 432],
+};
+
+const String _adaptiveXml = '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<adaptive-icon xmlns:android="http://schemas.android.com/apk/res/android">\n'
+    '    <background android:drawable="@color/ic_launcher_background"/>\n'
+    '    <foreground android:drawable="@mipmap/ic_launcher_foreground"/>\n'
+    '</adaptive-icon>\n';
+
+const String _colorsXml = '<?xml version="1.0" encoding="utf-8"?>\n'
+    '<resources>\n'
+    '    <color name="ic_launcher_background">#FFFFFF</color>\n'
+    '</resources>\n';
+
+void main(List<String> args) {
+  stdout.writeln('kite_launcher_icons: decoding committed icon sources...');
+  final icon = _decodeToPng('assets/launcher/icon.png.b64', 'assets/launcher/icon.png');
+  final foreground =
+      _decodeToPng('assets/launcher/foreground.png.b64', 'assets/launcher/foreground.png');
+  if (icon == null || foreground == null) {
+    stderr.writeln('kite_launcher_icons: icon source decoding failed');
+    exitCode = 1;
+    return;
+  }
+
+  _patchManifestLabel();
+
+  stdout.writeln('kite_launcher_icons: generating Android launcher icons...');
+  const resDir = 'android/app/src/main/res';
+  _densities.forEach((dpi, sizes) {
+    final launcherSize = sizes[0];
+    final foregroundSize = sizes[1];
+    final dir = '$resDir/mipmap-$dpi';
+    Directory(dir).createSync(recursive: true);
+
+    final launcher = im.copyResize(icon,
+        width: launcherSize, height: launcherSize, interpolation: im.Interpolation.cubic);
+    File('$dir/ic_launcher.png').writeAsBytesSync(im.encodePng(launcher));
+    File('$dir/ic_launcher_round.png').writeAsBytesSync(im.encodePng(launcher));
+
+    final fg = im.copyResize(foreground,
+        width: foregroundSize, height: foregroundSize, interpolation: im.Interpolation.cubic);
+    File('$dir/ic_launcher_foreground.png').writeAsBytesSync(im.encodePng(fg));
+    stdout.writeln('  mipmap-$dpi: ic_launcher ${launcherSize}px, foreground ${foregroundSize}px');
+  });
+
+  // Adaptive icon definition for Android 8.0+ (API 26+). Older devices fall
+  // back to the raster ic_launcher.png files generated above.
+  final anyDpiDir = '$resDir/mipmap-anydpi-v26';
+  Directory(anyDpiDir).createSync(recursive: true);
+  File('$anyDpiDir/ic_launcher.xml').writeAsStringSync(_adaptiveXml);
+  File('$anyDpiDir/ic_launcher_round.xml').writeAsStringSync(_adaptiveXml);
+
+  Directory('$resDir/values').createSync(recursive: true);
+  File('$resDir/values/colors.xml').writeAsStringSync(_colorsXml);
+
+  stdout.writeln('kite_launcher_icons: done.');
+}
+
+/// Decodes a committed base64 (.b64) icon source into its binary PNG, refreshes
+/// the binary copy in the workspace, and returns the decoded image.
+im.Image? _decodeToPng(String b64Path, String pngPath) {
+  final source = File(b64Path);
+  if (!source.existsSync()) {
+    stderr.writeln('kite_launcher_icons: missing $b64Path');
+    return null;
+  }
+  final raw = source.readAsStringSync().replaceAll(RegExp(r'\s'), '');
+  final bytes = base64Decode(raw); // throws FormatException on invalid input
+  final image = im.decodePng(bytes);
+  if (image == null) {
+    stderr.writeln('kite_launcher_icons: could not decode PNG from $b64Path');
+    return null;
+  }
+  File(pngPath).writeAsBytesSync(bytes);
+  return image;
+}
+
+/// The CI workflow renames the generated app label to "Stock App"; patch it to
+/// "Kite" before the APK is built.
+void _patchManifestLabel() {
+  final manifest = File('android/app/src/main/AndroidManifest.xml');
+  if (!manifest.existsSync()) {
+    stderr.writeln('kite_launcher_icons: AndroidManifest.xml not found; label not patched');
+    return;
+  }
+  final original = manifest.readAsStringSync();
+  final patched = original
+      .replaceAll('android:label="stock_app"', 'android:label="Kite"')
+      .replaceAll('android:label="Stock App"', 'android:label="Kite"');
+  if (patched != original) {
+    manifest.writeAsStringSync(patched);
+    stdout.writeln('kite_launcher_icons: Android label patched to "Kite"');
+  }
+}
