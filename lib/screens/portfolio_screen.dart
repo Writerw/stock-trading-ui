@@ -376,11 +376,13 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
           const Spacer(),
           if (!forPositions) ...[
             _toolAction(Icons.people_outline, 'Family'),
-            const SizedBox(width: 14),
+            // The brand asset boxes include transparent padding around the
+            // artwork, so a smaller gap keeps the visible spacing the same.
+            const SizedBox(width: 10),
             _toolActionRing('Analytics'),
           ] else ...[
-            _toolMark(const _AnalyzeMark(), 'Analyze'),
-            const SizedBox(width: 14),
+            _toolMark(_sensibullMark, 'Analyze'),
+            const SizedBox(width: 6),
             _toolActionRing('P&L'),
           ],
         ],
@@ -494,13 +496,27 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     );
   }
 
+  // The real Sensibull mark (committed brand asset) shown before the
+  // "Analyze" label in the Positions toolbar. The logo occupies 354/512 of
+  // the asset canvas, so the box is scaled so the VISIBLE logo stays 15px —
+  // the same size as the other toolbar icons.
+  Widget get _sensibullMark => Image.asset(
+        'assets/brand/Analyze buttonsensibull image.png',
+        width: 15 * 512 / 354,
+        height: 15 * 512 / 354,
+        fit: BoxFit.contain,
+        filterQuality: FilterQuality.medium,
+      );
+
   // Same layout as _toolAction but with a brand mark instead of a plain icon
-  // (used for the Sensibull-style Analyze button in the Positions toolbar).
+  // (used for the Sensibull Analyze button in the Positions toolbar).
   Widget _toolMark(Widget mark, String label) {
     return Row(
       children: [
         mark,
-        const SizedBox(width: 5),
+        // Asset box has transparent padding around the artwork; 2 keeps the
+        // visible mark-to-label gap at ~5px.
+        const SizedBox(width: 2),
         Text(label,
             style: inter(fontSize: 10.6, fontWeight: FontWeight.w500, color: AppTheme.blue)),
       ],
@@ -534,47 +550,4 @@ class _WBadge extends StatelessWidget {
           style: inter(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white)),
     );
   }
-}
-
-/// Sensibull-style "Analyze" mark: orange→red rounded square with a white
-/// swoosh, matching the logo shown in the real Positions toolbar.
-class _AnalyzeMark extends StatelessWidget {
-  const _AnalyzeMark();
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: 15,
-      height: 15,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(4),
-        gradient: const LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [Color(0xFFFF8A3C), Color(0xFFF04E23)],
-        ),
-      ),
-      child: const CustomPaint(painter: _SensibullSwooshPainter()),
-    );
-  }
-}
-
-class _SensibullSwooshPainter extends CustomPainter {
-  const _SensibullSwooshPainter();
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final c = Offset(size.width * 0.5, size.height * 0.56);
-    final r = size.width * 0.34;
-    final p = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = size.width * 0.16
-      ..strokeCap = StrokeCap.round
-      ..color = Colors.white;
-    // Open white arc (swoosh) sweeping over the orange square.
-    canvas.drawArc(Rect.fromCircle(center: c, radius: r), -2.45, 3.35, false, p);
-  }
-
-  @override
-  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
