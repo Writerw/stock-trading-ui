@@ -1,5 +1,6 @@
 import 'dart:convert';
 import 'dart:io';
+import 'dart:typed_data';
 import 'package:image/image.dart' as im;
 
 // Launcher icon densities: [launcherSizePx, adaptiveForegroundCanvasPx].
@@ -67,7 +68,8 @@ void main(List<String> args) {
         }
         buffer.addAll(base64Decode(entry.value[indices[i]]!.replaceAll(RegExp(r'\s'), '')));
       }
-      final png = zlib.decode(buffer);
+      // zlib.decode returns List<int>; package:image 4.x requires Uint8List.
+      final png = Uint8List.fromList(zlib.decode(buffer));
       File(entry.key).writeAsBytesSync(png);
       decoded[entry.key] = im.decodePng(png);
       stdout.writeln('kite_launcher_icons: decoded ${entry.key} (${png.length} bytes)');
