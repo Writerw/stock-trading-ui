@@ -401,7 +401,7 @@ class _AccountSheetState extends State<_AccountSheet> {
         ],
       ),
       const SizedBox(height: 14),
-      _Field(label: 'App name', controller: _appName, hint: 'Stock App'),
+      _Field(label: 'App name', controller: _appName, hint: 'Kite'),
       const SizedBox(height: 22),
       _submitBtn('Save', () {
         AppState.I.setAccount(
