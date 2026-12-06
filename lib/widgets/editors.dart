@@ -246,14 +246,17 @@ class _AccountSheet extends StatefulWidget {
 class _AccountSheetState extends State<_AccountSheet> {
   late final _name = TextEditingController(text: AppState.I.accountName);
   late final _email = TextEditingController(text: AppState.I.accountEmail);
+  late final _clientId = TextEditingController(text: AppState.I.clientId);
   late final _appName = TextEditingController(text: AppState.I.appName);
   Uint8List? _image = AppState.I.accountImage;
   Uint8List? _appIcon = AppState.I.appIcon;
+  bool _live = AppState.I.liveData;
 
   @override
   void dispose() {
     _name.dispose();
     _email.dispose();
+    _clientId.dispose();
     _appName.dispose();
     super.dispose();
   }
@@ -297,8 +300,36 @@ class _AccountSheetState extends State<_AccountSheet> {
       const SizedBox(height: 18),
       _Field(label: 'Name', controller: _name, hint: 'Your name', keyboard: TextInputType.name),
       const SizedBox(height: 14),
+      _Field(label: 'Client ID', controller: _clientId, hint: 'e.g. AB1234'),
+      const SizedBox(height: 14),
       _Field(label: 'Email', controller: _email, hint: 'you@example.com', keyboard: TextInputType.emailAddress),
       const SizedBox(height: 20),
+      const Divider(height: 1, color: Color(0xFFE3E6EC)),
+      const SizedBox(height: 16),
+      // Live market data toggle (beta)
+      Row(
+        children: [
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text('Live market data (beta)',
+                    style: inter(fontSize: 14, fontWeight: FontWeight.w700, color: const Color(0xFF1A1A2E))),
+                const SizedBox(height: 3),
+                Text('Real NSE prices for cash stocks. Works on the installed app only; falls back to demo prices if unavailable.',
+                    style: inter(fontSize: 11.5, color: AppTheme.textSecondary)),
+              ],
+            ),
+          ),
+          const SizedBox(width: 10),
+          Switch(
+            value: _live,
+            activeColor: AppTheme.blue,
+            onChanged: (v) => setState(() => _live = v),
+          ),
+        ],
+      ),
+      const SizedBox(height: 16),
       const Divider(height: 1, color: Color(0xFFE3E6EC)),
       const SizedBox(height: 16),
       Text('App branding',
@@ -347,9 +378,11 @@ class _AccountSheetState extends State<_AccountSheet> {
         AppState.I.setAccount(
           _name.text.trim().isEmpty ? AppState.I.accountName : _name.text.trim(),
           _email.text.trim().isEmpty ? AppState.I.accountEmail : _email.text.trim(),
+          clientId: _clientId.text,
           image: _image,
         );
         AppState.I.setApp(_appName.text, _appIcon);
+        if (_live != AppState.I.liveData) AppState.I.setLiveData(_live);
         Navigator.pop(context);
       }),
     ]);

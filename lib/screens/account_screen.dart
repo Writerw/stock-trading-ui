@@ -142,8 +142,10 @@ class AccountScreen extends StatelessWidget {
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text('DEMOUSER', style: inter(fontSize: 17.4, color: _nameGrey)),
-                          const SizedBox(height: 6),
+                          Text(s.clientId, style: inter(fontSize: 17.4, color: _nameGrey)),
+                          const SizedBox(height: 4),
+                          Text(s.accountName, style: inter(fontSize: 12.6, color: _emailGrey)),
+                          const SizedBox(height: 2),
                           Text(s.accountEmail, style: inter(fontSize: 11.9, color: _emailGrey)),
                         ],
                       ),

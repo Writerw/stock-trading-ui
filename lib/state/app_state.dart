@@ -2,6 +2,8 @@ import 'dart:async';
 import 'dart:math';
 import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
+import 'package:shared_preferences/shared_preferences.dart';
+import 'live_quote_service.dart';
 
 /// Indian-grouped number formatting: 1,00,000.00 / 13,228.55 / 64.25
 String groupInr(double v, {int dec = 2}) {
@@ -130,6 +132,7 @@ class AppState extends ChangeNotifier {
   AppState._() {
     _seed();
     _startTicker();
+    _loadPrefs();
   }
   static final AppState I = AppState._();
 
@@ -144,7 +147,13 @@ class AppState extends ChangeNotifier {
   // ── Account ──
   String accountName = 'Demo User';
   String accountEmail = 'demo@zerodha.com';
+  String clientId = 'AB1234';
   Uint8List? accountImage; // profile picture from gallery
+
+  // ── Live market data (beta) ──
+  bool liveData = false;
+  final Set<String> _liveSymbols = {}; // symbols currently driven by real prices
+  Timer? _liveTimer;
 
   // ── App branding (in-app only; Android launcher icon is build-time) ──
   String appName = 'Stock App';
@@ -178,11 +187,74 @@ class AppState extends ChangeNotifier {
   }
 
   // ── Account actions ──
-  void setAccount(String name, String email, {Uint8List? image}) {
+  void setAccount(String name, String email, {String? clientId, Uint8List? image}) {
     accountName = name;
     accountEmail = email;
+    if (clientId != null && clientId.trim().isNotEmpty) {
+      this.clientId = clientId.trim();
+      SharedPreferences.getInstance().then((p) => p.setString('client_id', this.clientId)).ignore();
+    }
     if (image != null) accountImage = image;
     notifyListeners();
+  }
+
+  // ── Live data (beta): toggle + background fetch ──
+  Future<void> _loadPrefs() async {
+    try {
+      final p = await SharedPreferences.getInstance();
+      liveData = p.getBool('live_data') ?? false;
+      final cid = p.getString('client_id');
+      if (cid != null && cid.isNotEmpty) clientId = cid;
+    } catch (_) {}
+    if (liveData) _startLive();
+    notifyListeners();
+  }
+
+  Future<void> setLiveData(bool v) async {
+    liveData = v;
+    try {
+      final p = await SharedPreferences.getInstance();
+      await p.setBool('live_data', v);
+    } catch (_) {}
+    if (v) {
+      _startLive();
+    } else {
+      _liveTimer?.cancel();
+      _liveSymbols.clear(); // simulated ticks resume for everything
+    }
+    notifyListeners();
+  }
+
+  void _startLive() {
+    if (!LiveQuoteService.supported) return; // web: no real fetch, stays simulated
+    _liveTimer?.cancel();
+    _fetchLive(); // immediate
+    _liveTimer = Timer.periodic(const Duration(seconds: 20), (_) => _fetchLive());
+  }
+
+  Future<void> _fetchLive() async {
+    if (!liveData || !LiveQuoteService.supported) return;
+    var changed = false;
+    // holdings are all NSE equities
+    for (final h in holdings) {
+      final p = await LiveQuoteService.fetchLtp(h.symbol);
+      if (p != null) {
+        h.ltp = p;
+        _liveSymbols.add(h.symbol);
+        changed = true;
+      }
+    }
+    // only cash-equity positions (skip F&O / MCX / CDS)
+    for (final pos in positions) {
+      if (!LiveQuoteService.isEquitySymbol(pos.symbol, pos.exchange)) continue;
+      final p = await LiveQuoteService.fetchLtp(pos.symbol);
+      if (p != null) {
+        pos.ltp = p;
+        _liveSymbols.add(pos.symbol);
+        changed = true;
+      }
+    }
+    if (changed) notifyListeners();
   }
 
   void setApp(String name, Uint8List? icon) {
@@ -297,6 +369,7 @@ class AppState extends ChangeNotifier {
     final now = DateTime.now();
     var changed = false;
     for (final h in holdings) {
+      if (_liveSymbols.contains(h.symbol)) continue; // real price owns this one
       if (now.isAfter(h.nextTick)) {
         h.ltp = _randIn(h.ltpMin, h.ltpMax);
         h.nextTick = now.add(_randGap(h.speed));
@@ -304,6 +377,7 @@ class AppState extends ChangeNotifier {
       }
     }
     for (final p in positions) {
+      if (_liveSymbols.contains(p.symbol)) continue; // real price owns this one
       if (now.isAfter(p.nextTick)) {
         p.ltp = _randIn(p.ltpMin, p.ltpMax);
         p.nextTick = now.add(_randGap(p.speed));
