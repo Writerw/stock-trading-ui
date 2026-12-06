@@ -4,6 +4,7 @@ import 'dart:typed_data';
 import 'package:flutter/foundation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'live_quote_service.dart';
+import 'instruments.dart';
 
 /// Indian-grouped number formatting: 1,00,000.00 / 13,228.55 / 64.25
 String groupInr(double v, {int dec = 2}) {
@@ -235,19 +236,16 @@ class AppState extends ChangeNotifier {
   Future<void> _fetchLive() async {
     if (!liveData || !LiveQuoteService.supported) return;
     var changed = false;
-    // holdings are all NSE equities
     for (final h in holdings) {
-      final p = await LiveQuoteService.fetchLtp(h.symbol);
+      final p = await _quoteFor(h.symbol, 'NSE');
       if (p != null) {
         h.ltp = p;
         _liveSymbols.add(h.symbol);
         changed = true;
       }
     }
-    // only cash-equity positions (skip F&O / MCX / CDS)
     for (final pos in positions) {
-      if (!LiveQuoteService.isEquitySymbol(pos.symbol, pos.exchange)) continue;
-      final p = await LiveQuoteService.fetchLtp(pos.symbol);
+      final p = await _quoteFor(pos.symbol, pos.exchange);
       if (p != null) {
         pos.ltp = p;
         _liveSymbols.add(pos.symbol);
@@ -255,6 +253,61 @@ class AppState extends ChangeNotifier {
       }
     }
     if (changed) notifyListeners();
+  }
+
+  // Route a symbol to the right NSE fetch; null => keep simulated.
+  Future<double?> _quoteFor(String symbol, String exchange) async {
+    final s = symbol.trim().toUpperCase();
+    if (exchange == 'MCX' || exchange == 'CDS') return null; // no free live source
+    // index spot
+    if (const {'NIFTY', 'BANKNIFTY', 'FINNIFTY'}.contains(s)) {
+      return LiveQuoteService.fetchIndexLtp(s);
+    }
+    // options (… CE / … PE)
+    if (s.endsWith('CE') || s.endsWith('PE')) {
+      final o = _parseOption(s);
+      if (o != null) return LiveQuoteService.fetchOptionLtp(o.$1, o.$2, o.$3);
+      return null;
+    }
+    // futures — no reliable free parse, keep simulated
+    if (s.endsWith('FUT')) return null;
+    // cash equity
+    if (LiveQuoteService.isEquitySymbol(symbol, exchange)) {
+      return LiveQuoteService.fetchLtp(symbol);
+    }
+    return null;
+  }
+
+  // "NIFTY 14th MAR 24200 PE" / "RELIANCE24200CE" -> (underlying, strike, type)
+  (String, double, String)? _parseOption(String sym) {
+    final type = sym.endsWith('CE') ? 'CE' : (sym.endsWith('PE') ? 'PE' : null);
+    if (type == null) return null;
+    final body = sym.substring(0, sym.length - 2);
+    final um = RegExp(r'^([A-Z]+)').firstMatch(body);
+    final nums = RegExp(r'(\d{2,6})').allMatches(body).toList();
+    if (um == null || nums.isEmpty) return null;
+    final strike = double.tryParse(nums.last.group(1)!);
+    if (strike == null) return null;
+    return (um.group(1)!, strike, type);
+  }
+
+  // Auto-load a curated set of popular NSE stocks (for the Live list).
+  void loadPopular() {
+    final have = holdings.map((h) => h.symbol.toUpperCase()).toSet();
+    for (final sym in kPopular) {
+      if (have.contains(sym)) continue;
+      holdings.add(HoldingItem(
+        symbol: sym,
+        qty: 1,
+        avg: 100,
+        prevClose: 100,
+        ltp: 100,
+        ltpMin: 98,
+        ltpMax: 102,
+      ));
+    }
+    notifyListeners();
+    if (liveData) _fetchLive(); // pull real prices right away (native)
   }
 
   void setApp(String name, Uint8List? icon) {

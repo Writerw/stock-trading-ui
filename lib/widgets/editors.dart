@@ -5,6 +5,7 @@ import 'package:image_picker/image_picker.dart';
 import '../theme/kite_text.dart';
 import '../theme/app_theme.dart';
 import '../state/app_state.dart';
+import 'instrument_picker.dart';
 
 // ─────────────────────────── shared field widgets ───────────────────────────
 
@@ -329,6 +330,34 @@ class _AccountSheetState extends State<_AccountSheet> {
           ),
         ],
       ),
+      const SizedBox(height: 12),
+      GestureDetector(
+        onTap: () {
+          if (_live != AppState.I.liveData) AppState.I.setLiveData(_live);
+          AppState.I.loadPopular();
+          ScaffoldMessenger.of(context).showSnackBar(
+            const SnackBar(content: Text('Added popular stocks to Holdings')),
+          );
+          Navigator.pop(context);
+        },
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(vertical: 12),
+          decoration: BoxDecoration(
+            color: AppTheme.chipBlueBg,
+            borderRadius: BorderRadius.circular(8),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              const Icon(Icons.playlist_add, size: 19, color: AppTheme.blue),
+              const SizedBox(width: 8),
+              Text('Auto-load popular stocks',
+                  style: inter(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.blue)),
+            ],
+          ),
+        ),
+      ),
       const SizedBox(height: 16),
       const Divider(height: 1, color: Color(0xFFE3E6EC)),
       const SizedBox(height: 16),
@@ -422,7 +451,29 @@ class _HoldingSheetState extends State<_HoldingSheet> {
     final invested = avg * qty, current = ltp * qty, pnl = current - invested;
     final c = pnl >= 0 ? AppTheme.green : AppTheme.red;
     return _sheetShell(widget.existing == null ? 'Add holding' : 'Edit holding', [
-      _Field(label: 'Symbol', controller: _symbol, hint: 'e.g. RELIANCE'),
+      Row(
+        crossAxisAlignment: CrossAxisAlignment.end,
+        children: [
+          Expanded(child: _Field(label: 'Symbol', controller: _symbol, hint: 'e.g. RELIANCE')),
+          const SizedBox(width: 10),
+          GestureDetector(
+            onTap: () async {
+              final picked = await showInstrumentPicker(context);
+              if (picked != null) setState(() => _symbol.text = picked.symbol);
+            },
+            child: Container(
+              height: 46,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(color: AppTheme.chipBlueBg, borderRadius: BorderRadius.circular(8)),
+              child: Row(children: [
+                const Icon(Icons.search, size: 18, color: AppTheme.blue),
+                const SizedBox(width: 6),
+                Text('Search', style: inter(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.blue)),
+              ]),
+            ),
+          ),
+        ],
+      ),
       const SizedBox(height: 12),
       Row(children: [
         Expanded(child: _Field(label: 'Quantity', controller: _qty, hint: '0', numeric: true, keyboard: TextInputType.number, onChanged: (_) => setState(() {}))),
@@ -528,6 +579,28 @@ class _PositionSheetState extends State<_PositionSheet> {
         const SizedBox(width: 12),
         Expanded(flex: 2, child: _Field(label: 'Exchange', controller: _exchange, hint: 'NFO')),
       ]),
+      const SizedBox(height: 10),
+      GestureDetector(
+        onTap: () async {
+          final picked = await showInstrumentPicker(context);
+          if (picked != null) {
+            setState(() {
+              _symbol.text = picked.symbol;
+              if (picked.segment == 'EQ') _exchange.text = 'NSE';
+            });
+          }
+        },
+        child: Container(
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: BoxDecoration(color: AppTheme.chipBlueBg, borderRadius: BorderRadius.circular(8)),
+          child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+            const Icon(Icons.search, size: 18, color: AppTheme.blue),
+            const SizedBox(width: 6),
+            Text('Search instrument', style: inter(fontSize: 14, fontWeight: FontWeight.w600, color: AppTheme.blue)),
+          ]),
+        ),
+      ),
       const SizedBox(height: 14),
       Text('Product', style: inter(fontSize: 12, fontWeight: FontWeight.w500, color: AppTheme.textSecondary)),
       const SizedBox(height: 6),
