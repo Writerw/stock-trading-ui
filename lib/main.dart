@@ -38,7 +38,7 @@ class MyApp extends StatelessWidget {
     ));
 
     return MaterialApp(
-      title: 'Stock Trading App',
+      title: 'Kite',
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       // Fixed text scale so the app ignores the device's font-size setting:
