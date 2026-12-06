@@ -11,7 +11,6 @@ import 'screens/portfolio_screen.dart';
 import 'screens/ipo_screen.dart';
 import 'screens/account_screen.dart';
 import 'screens/login_screen.dart';
-import 'screens/admin_screen.dart';
 import 'state/tour.dart';
 import 'widgets/tour_overlay.dart';
 
@@ -58,10 +57,10 @@ class MyApp extends StatelessWidget {
   }
 }
 
-enum _Mode { loading, login, app, admin }
+enum _Mode { loading, login, app }
 
-/// Decides what to show on launch: admin (web ?admin=1), the app (skip ON or a
-/// valid stored key), or the access-key login screen.
+/// Decides what to show on launch: the app (skip ON or a valid stored key),
+/// or the access-key login screen. Admin lives only on the server now.
 class _RootGate extends StatefulWidget {
   const _RootGate();
   @override
@@ -78,14 +77,6 @@ class _RootGateState extends State<_RootGate> {
   }
 
   Future<void> _decide() async {
-    bool isAdmin = false;
-    try {
-      isAdmin = Uri.base.queryParameters['admin'] == '1';
-    } catch (_) {}
-    if (isAdmin) {
-      setState(() => _mode = _Mode.admin);
-      return;
-    }
     final skip = await AccessService.fetchSkip();
     if (!mounted) return;
     if (skip) {
@@ -112,8 +103,6 @@ class _RootGateState extends State<_RootGate> {
           backgroundColor: Colors.white,
           body: Center(child: CircularProgressIndicator(color: Color(0xFF2163F3))),
         );
-      case _Mode.admin:
-        return const AdminScreen();
       case _Mode.login:
         return LoginScreen(onSuccess: () => setState(() => _mode = _Mode.app));
       case _Mode.app:
