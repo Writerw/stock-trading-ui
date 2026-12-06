@@ -1,3 +1,4 @@
+import 'dart:async';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../theme/kite_text.dart';
@@ -78,9 +79,10 @@ class _InstrumentDetailState extends State<_InstrumentDetail> {
   late final double _upper;
   late final double _dayLow;
   late final double _dayHigh;
-  // stable per-row order/qty seeds for the 5 depth levels
+  // live per-row [orders, qty] for the 5 depth levels (random-walked over time)
   late final List<List<int>> _bidMeta; // [orders, qty]
   late final List<List<int>> _offerMeta;
+  Timer? _depthTimer;
 
   @override
   void initState() {
@@ -96,6 +98,38 @@ class _InstrumentDetailState extends State<_InstrumentDetail> {
     _dayHigh = max(_open, ltp0) * (1 + _rng.nextDouble() * 0.01);
     _bidMeta = List.generate(5, (_) => [_rng.nextInt(6) + 1, (_rng.nextInt(40) + 1) * 25]);
     _offerMeta = List.generate(5, (_) => [_rng.nextInt(6) + 1, (_rng.nextInt(40) + 1) * 25]);
+    // Market depth comes alive: orders + quantity drift like a real order book.
+    _depthTimer = Timer.periodic(const Duration(milliseconds: 850), (_) => _stepDepth());
+  }
+
+  @override
+  void dispose() {
+    _depthTimer?.cancel();
+    super.dispose();
+  }
+
+  // Random-walk the 5 bid/offer levels so the book keeps moving without flicker.
+  void _stepDepth() {
+    if (!mounted) return;
+    setState(() {
+      for (final meta in [_bidMeta, _offerMeta]) {
+        for (var i = 0; i < meta.length; i++) {
+          if (_rng.nextDouble() < 0.12) {
+            // a big order appears / clears at this level
+            meta[i][0] = _rng.nextInt(9) + 1;
+            meta[i][1] = (_rng.nextInt(60) + 1) * 25;
+          } else {
+            // gentle drift on quantity (±100, in lots of 25)
+            final dq = (_rng.nextInt(9) - 4) * 25;
+            meta[i][1] = (meta[i][1] + dq).clamp(25, 2000);
+            // occasional nudge on order count
+            if (_rng.nextDouble() < 0.4) {
+              meta[i][0] = (meta[i][0] + (_rng.nextBool() ? 1 : -1)).clamp(1, 12);
+            }
+          }
+        }
+      }
+    });
   }
 
   String _f(double v, {int dec = 4}) => groupInr(v, dec: dec);
