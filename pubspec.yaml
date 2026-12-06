@@ -28,6 +28,12 @@ flutter:
   uses-material-design: true
   assets:
     - assets/icons/
+    # Real brand marks, materialized at build time by the local
+    # flutter_launcher_icons tool from committed base64 twins (Analyze
+    # buttonsensibull image) and zlib+base64 chunk groups (console ring,
+    # zerodha footer, kite launcher): Sensibull Analyze logo, Zerodha Console
+    # ring, Zerodha footer wordmark, kite launcher logo.
+    - assets/brand/
   fonts:
     - family: Inter
       fonts:
