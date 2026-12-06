@@ -157,7 +157,7 @@ class AppState extends ChangeNotifier {
   Timer? _liveTimer;
 
   // ── App branding (in-app only; Android launcher icon is build-time) ──
-  String appName = 'Stock App';
+  String appName = 'Kite';
   Uint8List? appIcon;
 
   final List<HoldingItem> holdings = [];

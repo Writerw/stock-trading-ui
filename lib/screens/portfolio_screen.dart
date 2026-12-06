@@ -379,7 +379,7 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
             const SizedBox(width: 14),
             _toolActionRing('Analytics'),
           ] else ...[
-            _toolAction(Icons.candlestick_chart_outlined, 'Analyze'),
+            _toolMark(const _AnalyzeMark(), 'Analyze'),
             const SizedBox(width: 14),
             _toolActionRing('P&L'),
           ],
@@ -494,6 +494,19 @@ class _PortfolioScreenState extends State<PortfolioScreen> {
     );
   }
 
+  // Same layout as _toolAction but with a brand mark instead of a plain icon
+  // (used for the Sensibull-style Analyze button in the Positions toolbar).
+  Widget _toolMark(Widget mark, String label) {
+    return Row(
+      children: [
+        mark,
+        const SizedBox(width: 5),
+        Text(label,
+            style: inter(fontSize: 10.6, fontWeight: FontWeight.w500, color: AppTheme.blue)),
+      ],
+    );
+  }
+
   Widget _toolActionRing(String label) {
     return Row(
       children: [
@@ -521,4 +534,47 @@ class _WBadge extends StatelessWidget {
           style: inter(fontSize: 9, fontWeight: FontWeight.w700, color: Colors.white)),
     );
   }
+}
+
+/// Sensibull-style "Analyze" mark: orange→red rounded square with a white
+/// swoosh, matching the logo shown in the real Positions toolbar.
+class _AnalyzeMark extends StatelessWidget {
+  const _AnalyzeMark();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      width: 15,
+      height: 15,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(4),
+        gradient: const LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [Color(0xFFFF8A3C), Color(0xFFF04E23)],
+        ),
+      ),
+      child: const CustomPaint(painter: _SensibullSwooshPainter()),
+    );
+  }
+}
+
+class _SensibullSwooshPainter extends CustomPainter {
+  const _SensibullSwooshPainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final c = Offset(size.width * 0.5, size.height * 0.56);
+    final r = size.width * 0.34;
+    final p = Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = size.width * 0.16
+      ..strokeCap = StrokeCap.round
+      ..color = Colors.white;
+    // Open white arc (swoosh) sweeping over the orange square.
+    canvas.drawArc(Rect.fromCircle(center: c, radius: r), -2.45, 3.35, false, p);
+  }
+
+  @override
+  bool shouldRepaint(covariant CustomPainter oldDelegate) => false;
 }
