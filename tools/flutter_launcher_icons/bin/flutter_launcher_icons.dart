@@ -23,11 +23,63 @@ const String _colorsXml = '<?xml version="1.0" encoding="utf-8"?>\n'
     '</resources>\n';
 
 void main(List<String> args) {
-  stdout.writeln('kite_launcher_icons: decoding committed icon sources...');
-  final icon = _decodeToPng('assets/launcher/icon.png.b64', 'assets/launcher/icon.png');
-  final foreground =
-      _decodeToPng('assets/launcher/foreground.png.b64', 'assets/launcher/foreground.png');
-  if (icon == null || foreground == null) {
+  stdout.writeln('kite_launcher_icons: decoding committed image sources...');
+  final decoded = <String, im.Image?>{};
+  var failed = false;
+
+  // 1) Plain base64 twins: `<target>.png.b64` -> `<target>.png`.
+  for (final dir in [Directory('assets/brand'), Directory('assets/launcher')]) {
+    if (!dir.existsSync()) continue;
+    for (final entity in dir.listSync()) {
+      if (entity is File && entity.path.endsWith('.png.b64')) {
+        final pngPath = entity.path.substring(0, entity.path.length - '.b64'.length);
+        stdout.writeln('kite_launcher_icons: decoding ${entity.path} -> $pngPath');
+        final image = _decodeToPng(entity.path, pngPath);
+        decoded[pngPath] = image;
+        if (image == null) failed = true;
+      }
+    }
+  }
+
+  // 2) zlib+base64 chunk groups: `<target>.z64.01`, `.z64.02`, ... Chunks are
+  //    concatenated in numeric order, base64-decoded, then zlib-decoded to
+  //    recover the exact PNG bytes. Chunking keeps every committed transport
+  //    file small enough to be pushed reliably through the contents API.
+  final groups = <String, Map<int, String>>{};
+  for (final dir in [Directory('assets/brand'), Directory('assets/launcher')]) {
+    if (!dir.existsSync()) continue;
+    for (final entity in dir.listSync()) {
+      if (entity is! File) continue;
+      final m = RegExp(r'^(.*)\.z64\.(\d+)$').firstMatch(entity.path);
+      if (m == null) continue;
+      groups
+          .putIfAbsent(m.group(1)!, () => <int, String>{})
+          [int.parse(m.group(2)!)] = entity.readAsStringSync();
+    }
+  }
+  for (final entry in groups.entries) {
+    try {
+      final indices = entry.value.keys.toList()..sort();
+      final buffer = <int>[];
+      for (var i = 0; i < indices.length; i++) {
+        if (indices[i] != i + 1) {
+          throw StateError('missing chunk index ${i + 1}');
+        }
+        buffer.addAll(base64Decode(entry.value[indices[i]]!.replaceAll(RegExp(r'\s'), '')));
+      }
+      final png = zlib.decode(buffer);
+      File(entry.key).writeAsBytesSync(png);
+      decoded[entry.key] = im.decodePng(png);
+      stdout.writeln('kite_launcher_icons: decoded ${entry.key} (${png.length} bytes)');
+    } catch (e) {
+      stderr.writeln('kite_launcher_icons: chunk decode failed for ${entry.key}: $e');
+      failed = true;
+    }
+  }
+
+  final icon = decoded['assets/launcher/icon.png'];
+  final foreground = decoded['assets/launcher/foreground.png'];
+  if (failed || icon == null || foreground == null) {
     stderr.writeln('kite_launcher_icons: icon source decoding failed');
     exitCode = 1;
     return;

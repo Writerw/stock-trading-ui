@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:flutter_svg/flutter_svg.dart';
 import '../theme/kite_text.dart';
 import '../theme/app_theme.dart';
 import '../state/app_state.dart';
@@ -257,7 +256,8 @@ class AccountScreen extends StatelessWidget {
     );
   }
 
-  // Fixed footer — locked to the Kite v3 b253 + ZERODHA look. Do not change.
+  // Fixed footer — locked to the Kite v3 b253 + ZERODHA look, using the
+  // committed Zerodha footer wordmark asset (kite glyph + lettering).
   // Long-press reveals the build version (removed from the Exit demo pill).
   Widget _footer(BuildContext context) {
     return GestureDetector(
@@ -275,14 +275,13 @@ class AccountScreen extends StatelessWidget {
           Text('Kite v3 b253', style: inter(fontSize: 11.9, color: _emailGrey)),
           const SizedBox(height: 26),
           Center(
-            child: Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                SvgPicture.asset('assets/icons/brand_mark.svg', width: 26, height: 26),
-                const SizedBox(width: 10),
-                Text('ZERODHA',
-                    style: inter(fontSize: 23, fontWeight: FontWeight.w700, letterSpacing: 2, color: const Color(0xFFCFCFD6))),
-              ],
+            // The real Zerodha footer wordmark (kite glyph + ZERODHA in one
+            // image, 1576x204 with transparent background) at the same 26px
+            // height the previous mark used.
+            child: Image.asset(
+              'assets/brand/zerodha footer image .png',
+              height: 26,
+              filterQuality: FilterQuality.medium,
             ),
           ),
         ],
