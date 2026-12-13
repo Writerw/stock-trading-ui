@@ -17,6 +17,41 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      # The brand marks are committed as text transport files (GitHub contents
+      # API cannot push binaries from this workspace): plain base64 twins
+      # (*.png.b64) and zlib+base64 chunk groups (*.png.z64.NN). Materialize
+      # the real PNGs so the web build bundles them - same decode the APK
+      # pipeline does via `dart run flutter_launcher_icons`.
+      - name: Decode committed image assets
+        run: |
+          python3 - <<'PYEOF'
+          import base64, zlib, pathlib, re
+          roots = [pathlib.Path('assets/brand'), pathlib.Path('assets/launcher')]
+          groups = {}
+          for root in roots:
+              if not root.exists():
+                  continue
+              for p in root.iterdir():
+                  m = re.match(r'^(.*)\.z64\.(\d+)$', str(p))
+                  if p.is_file() and m:
+                      groups.setdefault(m.group(1), {})[int(m.group(2))] = p.read_text()
+          for base, chunks in groups.items():
+              idx = sorted(chunks)
+              assert idx == list(range(1, len(idx) + 1)), f'missing chunk index in {base}'
+              buf = b''.join(base64.b64decode(''.join(chunks[i].split())) for i in idx)
+              out = pathlib.Path(base)
+              out.write_bytes(zlib.decompress(buf))
+              print(f'decoded {out} ({out.stat().st_size} bytes)')
+          for root in roots:
+              if not root.exists():
+                  continue
+              for p in root.glob('*.png.b64'):
+                  out = p.parent / p.name[:-4]
+                  out.write_bytes(base64.b64decode(''.join(p.read_text().split())))
+                  print(f'decoded {out} ({out.stat().st_size} bytes)')
+          print('all committed image assets decoded')
+          PYEOF
+
       - name: Setup Flutter
         uses: subosito/flutter-action@v2
         with:
