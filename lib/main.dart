@@ -177,7 +177,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   Widget build(BuildContext context) {
     return AnimatedBuilder(
-      animation: TourController.I,
+      // Listen to AppState too: the profile tab in the bottom nav shows the
+      // current Client ID, so it must refresh the moment the user edits it
+      // (Profile editor -> setAccount -> notifyListeners).
+      animation: Listenable.merge([TourController.I, AppState.I]),
       builder: (context, _) {
         return Stack(
           children: [
@@ -224,7 +227,9 @@ class _HomeScreenState extends State<HomeScreen> {
             _navItem('orders', 'Orders'),
             _navItem('portfolio', 'Portfolio'),
             _navItem('ipo', 'IPO & Bids'),
-            _navItem('profile', 'DEMOUSER'),
+            // Bottom profile tab mirrors the live Client ID (default AB1234,
+            // persisted; updates instantly when edited in the Profile editor).
+            _navItem('profile', AppState.I.clientId),
           ],
         ),
       ),
